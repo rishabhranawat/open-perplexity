@@ -1,0 +1,156 @@
+{
+  "gemma-1-2b": {
+    "eci": 76.6,
+    "eci_ci_low": 62.95,
+    "eci_ci_high": 88.15,
+    "matched_name": "Gemma 2B",
+    "source": "epoch_csv"
+  },
+  "gemma-1-7b": {
+    "eci": 103.5,
+    "eci_ci_low": 96.35,
+    "eci_ci_high": 110.04,
+    "matched_name": "Gemma 7B",
+    "source": "epoch_csv"
+  },
+  "gemma-2-9b": {
+    "eci": 112.51,
+    "eci_ci_low": 107.22,
+    "eci_ci_high": 117.38,
+    "matched_name": "Gemma 2 9B",
+    "source": "epoch_csv"
+  },
+  "gemma-2-27b": {
+    "eci": 118.73,
+    "eci_ci_low": 114.6,
+    "eci_ci_high": 122.35,
+    "matched_name": "Gemma 2 27B",
+    "source": "epoch_csv"
+  },
+  "gemma-3-27b": {
+    "eci": 127.61,
+    "eci_ci_low": 124.65,
+    "eci_ci_high": 130.4,
+    "matched_name": "Gemma 3 27B",
+    "source": "epoch_csv"
+  },
+  "gemma-4-26b-a4b": {
+    "eci": 141.57,
+    "eci_ci_low": 139.15,
+    "eci_ci_high": 143.95,
+    "matched_name": "Gemma 4 26B A4B",
+    "source": "epoch_csv"
+  },
+  "gemma-4-31b": {
+    "eci": 144.09,
+    "eci_ci_low": 141.72,
+    "eci_ci_high": 146.55,
+    "matched_name": "Gemma 4 31B IT",
+    "source": "epoch_csv"
+  },
+  "qwen-3-8b": {
+    "eci": 132.2,
+    "eci_ci_low": 129.17,
+    "eci_ci_high": 135.04,
+    "matched_name": "Qwen3-8B",
+    "source": "epoch_csv"
+  },
+  "qwen-3-14b": {
+    "eci": 136.13,
+    "eci_ci_low": 133.45,
+    "eci_ci_high": 138.7,
+    "matched_name": "Qwen3-14B",
+    "source": "epoch_csv"
+  },
+  "qwen-3-30b-a3b": {
+    "eci": 134.89,
+    "eci_ci_low": 132.07,
+    "eci_ci_high": 137.57,
+    "matched_name": "Qwen3-30B-A3B-Instruct (Jul 2025)",
+    "source": "epoch_csv"
+  },
+  "qwen-3.5-9b": {
+    "eci": 139.52,
+    "eci_ci_low": 137.3,
+    "eci_ci_high": 141.69,
+    "matched_name": "Qwen3.5-9B",
+    "source": "epoch_csv"
+  },
+  "qwen-3.5-35b-a3b": {
+    "eci": 143.99,
+    "eci_ci_low": 141.57,
+    "eci_ci_high": 146.52,
+    "matched_name": "Qwen3.5-35B-A3B",
+    "source": "epoch_csv"
+  },
+  "gemma-2-2b": {
+    "eci": 93.0,
+    "eci_ci_low": 90.0,
+    "eci_ci_high": 96.0,
+    "matched_name": "Gemma 2 2B",
+    "source": "fallback"
+  },
+  "gemma-3-1b": {
+    "eci": 85.0,
+    "eci_ci_low": 81.5,
+    "eci_ci_high": 88.5,
+    "matched_name": "Gemma 3 1B",
+    "source": "fallback"
+  },
+  "gemma-3-4b": {
+    "eci": 109.0,
+    "eci_ci_low": 106.0,
+    "eci_ci_high": 112.0,
+    "matched_name": "Gemma 3 4B",
+    "source": "fallback"
+  },
+  "gemma-3-12b": {
+    "eci": 121.5,
+    "eci_ci_low": 118.5,
+    "eci_ci_high": 124.5,
+    "matched_name": "Gemma 3 12B",
+    "source": "fallback"
+  },
+  "gemma-4-e2b": {
+    "eci": 112.0,
+    "eci_ci_low": 108.5,
+    "eci_ci_high": 115.5,
+    "matched_name": "Gemma 4 E2B",
+    "source": "fallback"
+  },
+  "gemma-4-e4b": {
+    "eci": 123.0,
+    "eci_ci_low": 119.5,
+    "eci_ci_high": 126.5,
+    "matched_name": "Gemma 4 E4B",
+    "source": "fallback"
+  },
+  "gemma-4-12b": {
+    "eci": 136.0,
+    "eci_ci_low": 133.0,
+    "eci_ci_high": 139.0,
+    "matched_name": "Gemma 4 12B",
+    "source": "fallback"
+  },
+  "qwen-2.5-7b": {
+    "eci": 108.5,
+    "eci_ci_low": 105.0,
+    "eci_ci_high": 112.0,
+    "matched_name": "Qwen2.5-7B-Instruct",
+    "source": "fallback"
+  },
+  "olmo-2-7b": {
+    "eci": 101.5,
+    "eci_ci_low": 98.0,
+    "eci_ci_high": 105.0,
+    "matched_name": "OLMo 2 7B",
+    "source": "fallback"
+  },
+  "olmo-2-32b": {
+    "eci": 121.0,
+    "eci_ci_low": 117.5,
+    "eci_ci_high": 124.5,
+    "matched_name": "OLMo 2 32B",
+    "source": "fallback"
+  }
+}

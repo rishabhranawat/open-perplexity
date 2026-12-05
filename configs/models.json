@@ -1,9 +1,10 @@
 {
   "cutoff_date": "2026-06-01",
-  "notes": "Pretrained (base) HF checkpoints are used for byte-normalized pretraining loss; post-trained (-it) counterparts map to downstream ECI capability scores.",
+  "notes": "Multi-lab open-weight registry. Base checkpoints are evaluated for UTF-8 byte-normalized pretraining loss; post-trained counterparts map to Epoch Capabilities Index (ECI) scores.",
   "models": [
     {
       "key": "gemma-1-2b",
+      "lab": "Google DeepMind",
       "family": "Gemma 1",
       "generation": 1,
       "size_label": "2B",
@@ -15,10 +16,11 @@
       "base_hf_id": "google/gemma-2b",
       "it_hf_id": "google/gemma-2b-it",
       "native_ctx": 8192,
-      "eci_aliases": ["Gemma 2B", "gemma-2b-it", "Gemma 1 2B"]
+      "eci_aliases": ["Gemma 2B", "gemma-2b-it"]
     },
     {
       "key": "gemma-1-7b",
+      "lab": "Google DeepMind",
       "family": "Gemma 1",
       "generation": 1,
       "size_label": "7B",
@@ -30,10 +32,11 @@
       "base_hf_id": "google/gemma-7b",
       "it_hf_id": "google/gemma-7b-it",
       "native_ctx": 8192,
-      "eci_aliases": ["Gemma 7B", "gemma-7b-it", "Gemma 1 7B"]
+      "eci_aliases": ["Gemma 7B", "gemma-7b-it"]
     },
     {
       "key": "gemma-2-2b",
+      "lab": "Google DeepMind",
       "family": "Gemma 2",
       "generation": 2,
       "size_label": "2B",
@@ -49,6 +52,7 @@
     },
     {
       "key": "gemma-2-9b",
+      "lab": "Google DeepMind",
       "family": "Gemma 2",
       "generation": 2,
       "size_label": "9B",
@@ -64,6 +68,7 @@
     },
     {
       "key": "gemma-2-27b",
+      "lab": "Google DeepMind",
       "family": "Gemma 2",
       "generation": 2,
       "size_label": "27B",
@@ -79,6 +84,7 @@
     },
     {
       "key": "gemma-3-1b",
+      "lab": "Google DeepMind",
       "family": "Gemma 3",
       "generation": 3,
       "size_label": "1B",
@@ -94,6 +100,7 @@
     },
     {
       "key": "gemma-3-4b",
+      "lab": "Google DeepMind",
       "family": "Gemma 3",
       "generation": 3,
       "size_label": "4B",
@@ -109,6 +116,7 @@
     },
     {
       "key": "gemma-3-12b",
+      "lab": "Google DeepMind",
       "family": "Gemma 3",
       "generation": 3,
       "size_label": "12B",
@@ -124,6 +132,7 @@
     },
     {
       "key": "gemma-3-27b",
+      "lab": "Google DeepMind",
       "family": "Gemma 3",
       "generation": 3,
       "size_label": "27B",
@@ -139,6 +148,7 @@
     },
     {
       "key": "gemma-4-e2b",
+      "lab": "Google DeepMind",
       "family": "Gemma 4",
       "generation": 4,
       "size_label": "E2B",
@@ -154,6 +164,7 @@
     },
     {
       "key": "gemma-4-e4b",
+      "lab": "Google DeepMind",
       "family": "Gemma 4",
       "generation": 4,
       "size_label": "E4B",
@@ -169,6 +180,7 @@
     },
     {
       "key": "gemma-4-12b",
+      "lab": "Google DeepMind",
       "family": "Gemma 4",
       "generation": 4,
       "size_label": "12B",
@@ -184,6 +196,7 @@
     },
     {
       "key": "gemma-4-26b-a4b",
+      "lab": "Google DeepMind",
       "family": "Gemma 4",
       "generation": 4,
       "size_label": "26B-A4B",
@@ -195,10 +208,11 @@
       "base_hf_id": "google/gemma-4-26B-A4B",
       "it_hf_id": "google/gemma-4-26B-A4B-it",
       "native_ctx": 262144,
-      "eci_aliases": ["Gemma 4 26B A4B", "Gemma 4 26B-A4B", "gemma-4-26B-A4B-it"]
+      "eci_aliases": ["Gemma 4 26B A4B", "Gemma 4 26B-A4B"]
     },
     {
       "key": "gemma-4-31b",
+      "lab": "Google DeepMind",
       "family": "Gemma 4",
       "generation": 4,
       "size_label": "31B",
@@ -210,7 +224,135 @@
       "base_hf_id": "google/gemma-4-31B",
       "it_hf_id": "google/gemma-4-31B-it",
       "native_ctx": 262144,
-      "eci_aliases": ["Gemma 4 31B", "gemma-4-31B-it"]
+      "eci_aliases": ["Gemma 4 31B IT", "Gemma 4 31B"]
+    },
+    {
+      "key": "qwen-2.5-7b",
+      "lab": "Alibaba Qwen",
+      "family": "Qwen 2.5",
+      "generation": 2,
+      "size_label": "7B",
+      "size_bucket": "medium",
+      "total_params_b": 7.61,
+      "active_params_b": 7.61,
+      "is_moe": false,
+      "release_date": "2024-09-19",
+      "base_hf_id": "Qwen/Qwen2.5-7B",
+      "it_hf_id": "Qwen/Qwen2.5-7B-Instruct",
+      "native_ctx": 131072,
+      "eci_aliases": ["Qwen2.5-7B-Instruct", "Qwen2.5-7B"]
+    },
+    {
+      "key": "qwen-3-8b",
+      "lab": "Alibaba Qwen",
+      "family": "Qwen 3",
+      "generation": 3,
+      "size_label": "8B",
+      "size_bucket": "medium",
+      "total_params_b": 8.19,
+      "active_params_b": 8.19,
+      "is_moe": false,
+      "release_date": "2025-04-29",
+      "base_hf_id": "Qwen/Qwen3-8B-Base",
+      "it_hf_id": "Qwen/Qwen3-8B",
+      "native_ctx": 131072,
+      "eci_aliases": ["Qwen3-8B"]
+    },
+    {
+      "key": "qwen-3-14b",
+      "lab": "Alibaba Qwen",
+      "family": "Qwen 3",
+      "generation": 3,
+      "size_label": "14B",
+      "size_bucket": "large",
+      "total_params_b": 14.8,
+      "active_params_b": 14.8,
+      "is_moe": false,
+      "release_date": "2025-04-29",
+      "base_hf_id": "Qwen/Qwen3-14B-Base",
+      "it_hf_id": "Qwen/Qwen3-14B",
+      "native_ctx": 131072,
+      "eci_aliases": ["Qwen3-14B"]
+    },
+    {
+      "key": "qwen-3-30b-a3b",
+      "lab": "Alibaba Qwen",
+      "family": "Qwen 3",
+      "generation": 3,
+      "size_label": "30B-A3B",
+      "size_bucket": "large",
+      "total_params_b": 30.5,
+      "active_params_b": 3.3,
+      "is_moe": true,
+      "release_date": "2025-04-29",
+      "base_hf_id": "Qwen/Qwen3-30B-A3B-Base",
+      "it_hf_id": "Qwen/Qwen3-30B-A3B",
+      "native_ctx": 131072,
+      "eci_aliases": ["Qwen3-30B-A3B-Instruct (Jul 2025)", "Qwen3-30B-A3B"]
+    },
+    {
+      "key": "qwen-3.5-9b",
+      "lab": "Alibaba Qwen",
+      "family": "Qwen 3.5",
+      "generation": 4,
+      "size_label": "9B",
+      "size_bucket": "medium",
+      "total_params_b": 9.0,
+      "active_params_b": 9.0,
+      "is_moe": false,
+      "release_date": "2026-02-26",
+      "base_hf_id": "Qwen/Qwen3.5-9B-Base",
+      "it_hf_id": "Qwen/Qwen3.5-9B",
+      "native_ctx": 131072,
+      "eci_aliases": ["Qwen3.5-9B"]
+    },
+    {
+      "key": "qwen-3.5-35b-a3b",
+      "lab": "Alibaba Qwen",
+      "family": "Qwen 3.5",
+      "generation": 4,
+      "size_label": "35B-A3B",
+      "size_bucket": "large",
+      "total_params_b": 35.0,
+      "active_params_b": 3.0,
+      "is_moe": true,
+      "release_date": "2026-02-26",
+      "base_hf_id": "Qwen/Qwen3.5-35B-A3B-Base",
+      "it_hf_id": "Qwen/Qwen3.5-35B-A3B",
+      "native_ctx": 131072,
+      "eci_aliases": ["Qwen3.5-35B-A3B"]
+    },
+    {
+      "key": "olmo-2-7b",
+      "lab": "AllenAI",
+      "family": "OLMo 2",
+      "generation": 2,
+      "size_label": "7B",
+      "size_bucket": "medium",
+      "total_params_b": 7.3,
+      "active_params_b": 7.3,
+      "is_moe": false,
+      "release_date": "2024-11-26",
+      "base_hf_id": "allenai/OLMo-2-1124-7B",
+      "it_hf_id": "allenai/OLMo-2-1124-7B-Instruct",
+      "native_ctx": 4096,
+      "eci_aliases": ["OLMo 2 7B", "OLMo-2-1124-7B-Instruct"]
+    },
+    {
+      "key": "olmo-2-32b",
+      "lab": "AllenAI",
+      "family": "OLMo 2",
+      "generation": 2,
+      "size_label": "32B",
+      "size_bucket": "large",
+      "total_params_b": 32.2,
+      "active_params_b": 32.2,
+      "is_moe": false,
+      "release_date": "2025-03-13",
+      "base_hf_id": "allenai/OLMo-2-0325-32B",
+      "it_hf_id": "allenai/OLMo-2-0325-32B-Instruct",
+      "native_ctx": 4096,
+      "eci_aliases": ["OLMo 2 32B", "OLMo-2-0325-32B-Instruct"]
     }
   ]
 }

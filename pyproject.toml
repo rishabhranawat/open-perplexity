@@ -1,7 +1,7 @@
 [project]
-name = "llm-perplexity-frontier"
+name = "open-perplexity"
 version = "0.1.0"
-description = "Replicating OpenAI & Anthropic pretraining loss vs. capabilities plots on open-weight LLMs (Gemma 1-4)"
+description = "Open-source observatory tracking byte-normalized pretraining loss vs. capabilities across open-weight LLMs"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

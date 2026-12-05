@@ -1,7 +1,6 @@
 .venv/
+.pytest_cache/
 __pycache__/
 *.py[cod]
-data/
-results/
-plots/
+data/raw_epoch/
 .DS_Store

@@ -12,30 +12,19 @@ import torch
 from transformers import GPT2Config, GPT2LMHeadModel
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
 
 
 def test_sliding_window_exact_token_count() -> None:
     """Verify strided sliding window scores every token after index 0 exactly once."""
-    cfg = GPT2Config(
-        vocab_size=128,
-        n_positions=64,
-        n_embd=32,
-        n_layer=2,
-        n_head=2,
-    )
+    cfg = GPT2Config(vocab_size=128, n_positions=64, n_embd=32, n_layer=2, n_head=2)
     model = GPT2LMHeadModel(cfg).eval()
 
-    # Create a 90-token sequence (> n_positions=64)
     torch.manual_seed(0)
     token_ids = torch.randint(1, 120, (1, 90), dtype=torch.long)
     seq_len = token_ids.size(1)
 
-    max_length = 40
-    stride = 20
-    prev_end = 0
-    scored_tokens = 0
-    total_nll = 0.0
+    max_length, stride = 40, 20
+    prev_end, scored_tokens, total_nll = 0, 0, 0.0
 
     for begin in range(0, seq_len, stride):
         end = min(begin + max_length, seq_len)
@@ -54,7 +43,6 @@ def test_sliding_window_exact_token_count() -> None:
         if end == seq_len:
             break
 
-    # With 90 tokens (including BOS at index 0), tokens 1..89 (89 tokens) must be scored
     assert scored_tokens == 89
     assert math.isfinite(total_nll) and total_nll > 0
 
@@ -76,37 +64,9 @@ def test_plotting_pipeline(tmp_path: Path) -> None:
             "active_params_b": 2.51,
             "is_moe": False,
             "release_date": "2024-02-21",
-            "bits_per_byte": 1.12,
-            "nats_per_byte": 1.12 * math.log(2),
-            "domain_bpb": {"arxiv": 1.05, "code": 0.98, "wikipedia": 1.33},
-        },
-        {
-            "key": "gemma-2-9b",
-            "variant": "base",
-            "family": "Gemma 2",
-            "generation": 2,
-            "size_label": "9B",
-            "total_params_b": 9.24,
-            "active_params_b": 9.24,
-            "is_moe": False,
-            "release_date": "2024-06-27",
-            "bits_per_byte": 0.96,
-            "nats_per_byte": 0.96 * math.log(2),
-            "domain_bpb": {"arxiv": 0.90, "code": 0.84, "wikipedia": 1.14},
-        },
-        {
-            "key": "gemma-3-12b",
-            "variant": "base",
-            "family": "Gemma 3",
-            "generation": 3,
-            "size_label": "12B",
-            "total_params_b": 12.2,
-            "active_params_b": 11.8,
-            "is_moe": False,
-            "release_date": "2025-03-12",
-            "bits_per_byte": 0.89,
-            "nats_per_byte": 0.89 * math.log(2),
-            "domain_bpb": {"arxiv": 0.82, "code": 0.77, "wikipedia": 1.08},
+            "bits_per_byte": 0.61,
+            "nats_per_byte": 0.61 * math.log(2),
+            "domain_bpb": {"arxiv": 0.68, "code": 0.52, "wikipedia": 0.59},
         },
         {
             "key": "gemma-4-26b-a4b",
@@ -118,21 +78,17 @@ def test_plotting_pipeline(tmp_path: Path) -> None:
             "active_params_b": 4.0,
             "is_moe": True,
             "release_date": "2026-04-02",
-            "bits_per_byte": 0.83,
-            "nats_per_byte": 0.83 * math.log(2),
-            "domain_bpb": {"arxiv": 0.75, "code": 0.71, "wikipedia": 1.03},
+            "bits_per_byte": 0.49,
+            "nats_per_byte": 0.49 * math.log(2),
+            "domain_bpb": {"arxiv": 0.55, "code": 0.39, "wikipedia": 0.47},
         },
     ]
-    results_file.write_text(
-        "\n".join(json.dumps(r) for r in sample_rows) + "\n", encoding="utf-8"
-    )
+    results_file.write_text("\n".join(json.dumps(r) for r in sample_rows) + "\n", encoding="utf-8")
     eci_file.write_text(
         json.dumps(
             {
-                "gemma-1-2b": {"eci": 76.0, "eci_ci_low": 73.0, "eci_ci_high": 79.0},
-                "gemma-2-9b": {"eci": 108.5, "eci_ci_low": 105.5, "eci_ci_high": 111.5},
-                "gemma-3-12b": {"eci": 121.5, "eci_ci_low": 118.5, "eci_ci_high": 124.5},
-                "gemma-4-26b-a4b": {"eci": 141.5, "eci_ci_low": 138.0, "eci_ci_high": 145.0},
+                "gemma-1-2b": {"eci": 76.6, "eci_ci_low": 63.0, "eci_ci_high": 88.2},
+                "gemma-4-26b-a4b": {"eci": 141.6, "eci_ci_low": 139.2, "eci_ci_high": 143.9},
             }
         ),
         encoding="utf-8",
@@ -141,7 +97,7 @@ def test_plotting_pipeline(tmp_path: Path) -> None:
     subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts" / "plot_frontier.py"),
+            str(ROOT / "scripts" / "plot.py"),
             "--results",
             str(results_file),
             "--eci",
@@ -152,7 +108,10 @@ def test_plotting_pipeline(tmp_path: Path) -> None:
         check=True,
     )
 
-    assert (plots_dir / "1_openai_loss_trajectory.png").exists()
-    assert (plots_dir / "2_scaling_pareto_frontier.png").exists()
-    assert (plots_dir / "3_anthropic_eci_vs_loss.png").exists()
-    assert (plots_dir / "4_domain_bpb_breakdown.png").exists()
+    for name in (
+        "1_openai_loss_trajectory.png",
+        "2_scaling_pareto_frontier.png",
+        "3_anthropic_eci_vs_loss.png",
+        "4_domain_bpb_breakdown.png",
+    ):
+        assert (plots_dir / name).exists()

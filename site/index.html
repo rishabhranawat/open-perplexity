@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Perplexity — Pretraining Loss &amp; Capability Frontier</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --grid: rgba(148, 163, 184, 0.25);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --grid: rgba(148, 163, 184, 0.16);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 20px 0 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 750;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 18px 20px 20px;
+      margin-bottom: 24px;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .chip-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 2px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      opacity: 0.45;
+      transition: all 0.12s ease;
+    }
+    .chip.on { opacity: 1; border-color: var(--border-strong); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 510px;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      min-width: 245px;
+      font-size: 12.5px;
+      display: none;
+    }
+    .tt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tt-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3px 14px;
+      font-variant-numeric: tabular-nums;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .tt-k { color: var(--muted); }
+    .tt-v { font-weight: 600; text-align: right; }
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .insight-card h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 700; }
+    .insight-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 9px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+    th {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--text); }
+    td.num, th.num { text-align: right; }
+    tr:hover td { background: var(--surface-alt); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      margin: 10px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">Open-Weight Scaling Observatory · Post-Cutoff Holdout</div>
+        <h1>Open Perplexity: Pretraining Loss &amp; Intelligence</h1>
+        <p class="subtitle">
+          Tracking byte-normalized pretraining compression (<strong>UTF-8 Bits-per-Byte</strong>) against downstream capabilities
+          (<strong>Epoch Capabilities Index</strong>) across open-weight model families—making the
+          <a href="https://openai.com/index/perplexity-and-intelligence/" target="_blank" rel="noopener">OpenAI</a> &amp;
+          <a href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier" target="_blank" rel="noopener">Anthropic</a>
+          frontier curves public, reproducible, and tokenizer-agnostic.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a class="btn" href="https://github.com/rishabhranawat/open-perplexity" target="_blank" rel="noopener">GitHub</a>
+        <button class="btn" id="themeBtn" type="button">Toggle Dark / Light</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="panel">
+      <div class="controls-bar">
+        <div class="seg-group" id="viewTabs">
+          <button class="seg-btn active" data-view="anthropic">Capabilities vs. Base Loss (Anthropic)</button>
+          <button class="seg-btn" data-view="openai">Loss Trajectory Over Time (OpenAI)</button>
+          <button class="seg-btn" data-view="scaling">Compute Scaling Frontier (Params)</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <div class="seg-group" id="domainTabs">
+            <button class="seg-btn active" data-domain="all">All Domains</button>
+            <button class="seg-btn" data-domain="arxiv">ArXiv STEM</button>
+            <button class="seg-btn" data-domain="code">GitHub Code</button>
+            <button class="seg-btn" data-domain="wikipedia">Wikipedia</button>
+          </div>
+
+          <div class="seg-group" id="unitTabs">
+            <button class="seg-btn active" data-unit="bpb">Bits / Byte</button>
+            <button class="seg-btn" data-unit="nats">Nats / Byte</button>
+          </div>
+
+          <div class="seg-group" id="paramTabs" style="display:none;">
+            <button class="seg-btn active" data-param="active">Active Params</button>
+            <button class="seg-btn" data-param="total">Total Params</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip-group" id="familyChips"></div>
+        <div style="font-size:12px; color:var(--muted);" id="chartCaption"></div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+    </section>
+
+    <section class="insights-grid">
+      <div class="insight-card">
+        <h3>1. Tokenizer-Agnostic Cross-Lab Axis</h3>
+        <p>
+          Raw token cross-entropy cannot compare Gemma (262k SentencePiece) against Qwen (152k BPE) or OLMo.
+          Dividing total document NLL (with <code>&lt;bos&gt;</code> attention-sink anchoring) by raw UTF-8 byte count puts every lab on one universal compression scale.
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>2. The Post-Training &amp; Distillation Staircase</h3>
+        <p>
+          Within any single generation, lower base loss strongly predicts higher ECI. Across generations, distillation and RL reasoning create vertical upward jumps—models with ~0.52 BPB span over +30 ECI points from 2024 to 2026.
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>3. Mixture-of-Experts Efficiency Leap</h3>
+        <p>
+          Switch to <em>Compute Scaling Frontier</em> and toggle <strong>Active ↔ Total Params</strong>: sparse MoE checkpoints (diamond markers) match 27B–32B dense compression while activating only 3B–4B parameters per token.
+        </p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:17px;">Evaluated Open-Weight Models</h2>
+        <span style="font-size:12px; color:var(--muted);">Click any column header to sort</span>
+      </div>
+      <div class="table-wrap">
+        <table id="modelTable">
+          <thead>
+            <tr>
+              <th data-sort="key">Model</th>
+              <th data-sort="lab">Lab / Family</th>
+              <th data-sort="release_date">Released</th>
+              <th class="num" data-sort="active_params_b">Params (Act / Tot)</th>
+              <th class="num" data-sort="bits_per_byte">Overall BPB ↓</th>
+              <th class="num" data-sort="nats_per_byte">Nats/Byte ↓</th>
+              <th class="num" data-sort="arxiv_bpb">ArXiv BPB ↓</th>
+              <th class="num" data-sort="code_bpb">Code BPB ↓</th>
+              <th class="num" data-sort="wiki_bpb">Wiki BPB ↓</th>
+              <th class="num" data-sort="eci">ECI ↑</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin:0 0 6px; font-size:16px;">Reproduce or Add a Model Family</h2>
+      <p style="margin:0; font-size:13px; color:var(--muted);">
+        Evaluated on contamination-free text strictly published after <code>2026-06-01</code> using serverless Modal GPUs (<code>L40S</code> &amp; <code>A100-80GB</code>):
+      </p>
+      <pre><code>uv run python scripts/dataset.py --cutoff-date 2026-06-01 --target-mb 1.5
+MODAL_IMAGE_BUILDER_VERSION=2025.06 uv run modal run scripts/eval.py --buckets all
+uv run python scripts/build_site.py</code></pre>
+    </section>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const DATA = window.SUBSTRATE_DATA || { models: [], corpus: {} };
+      const FAMILY_COLORS = {
+        "Gemma 1": "#64748b",
+        "Gemma 2": "#3b82f6",
+        "Gemma 3": "#8b5cf6",
+        "Gemma 4": "#ef4444",
+        "Qwen 2.5": "#0d9488",
+        "Qwen 3": "#10b981",
+        "Qwen 3.5": "#059669",
+        "OLMo 2": "#f59e0b"
+      };
+
+      const state = {
+        view: "anthropic",
+        domain: "all",
+        unit: "bpb",
+        paramMode: "active",
+        enabledFamilies: new Set(DATA.models.map(m => m.family)),
+        sortKey: "bits_per_byte",
+        sortAsc: true,
+        hoveredModel: null,
+        screenPoints: []
+      };
+
+      function shortTag(m) {
+        if (m.family.startsWith("Gemma ")) {
+          return "G" + m.family.split(" ")[1] + "-" + m.size_label;
+        }
+        if (m.family.startsWith("Qwen ")) {
+          return "Q" + m.family.split(" ")[1] + "-" + m.size_label;
+        }
+        if (m.family.startsWith("OLMo ")) {
+          return "OLMo2-" + m.size_label;
+        }
+        return m.key;
+      }
+
+      function lossOf(m) {
+        const isBpb = state.unit === "bpb";
+        if (state.domain === "all") {
+          return isBpb ? m.bits_per_byte : m.nats_per_byte;
+        }
+        const map = isBpb ? (m.domain_bpb || {}) : (m.domain_nats_per_byte || {});
+        return map[state.domain];
+      }
+
+      // KPI Strip
+      function renderKPIs() {
+        const ms = DATA.models;
+        if (!ms.length) return;
+        const bestLoss = [...ms].sort((a, b) => a.bits_per_byte - b.bits_per_byte)[0];
+        const withEci = ms.filter(m => typeof m.eci === "number");
+        const bestEci = [...withEci].sort((a, b) => b.eci - a.eci)[0];
+        const labs = new Set(ms.map(m => m.lab)).size;
+        const kb = ((DATA.corpus.total_bytes || 0) / 1024).toFixed(1);
+
+        document.getElementById("kpiGrid").innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Tracked Open Models</div>
+            <div class="kpi-val">${ms.length} models</div>
+            <div class="kpi-sub">Across ${labs} open-weight labs</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Lowest Pretraining Loss</div>
+            <div class="kpi-val">${bestLoss.bits_per_byte.toFixed(4)} BPB</div>
+            <div class="kpi-sub">${bestLoss.family} ${bestLoss.size_label} (${bestLoss.nats_per_byte.toFixed(4)} nats/B)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Highest Capability (ECI)</div>
+            <div class="kpi-val">${bestEci ? bestEci.eci.toFixed(1) : "—"}</div>
+            <div class="kpi-sub">${bestEci ? bestEci.family + " " + bestEci.size_label : ""}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Clean Post-Cutoff Holdout</div>
+            <div class="kpi-val">&gt; ${DATA.cutoff_date || "2026-06-01"}</div>
+            <div class="kpi-sub">${DATA.corpus.docs || 40} docs · ${kb} KB UTF-8 · 4K window</div>
+          </div>
+        `;
+      }
+
+      // Family filter chips
+      function renderChips() {
+        const families = [...new Set(DATA.models.map(m => m.family))];
+        const wrap = document.getElementById("familyChips");
+        wrap.innerHTML = `<span class="chip-label">Families:</span>` + families.map(fam => {
+          const col = FAMILY_COLORS[fam] || "#64748b";
+          const on = state.enabledFamilies.has(fam) ? "on" : "";
+          return `<button class="chip ${on}" data-fam="${fam}" type="button">
+            <span class="dot" style="background:${col}"></span>${fam}
+          </button>`;
+        }).join("");
+
+        wrap.querySelectorAll(".chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const fam = btn.dataset.fam;
+            if (state.enabledFamilies.has(fam) && state.enabledFamilies.size > 1) {
+              state.enabledFamilies.delete(fam);
+            } else {
+              state.enabledFamilies.add(fam);
+            }
+            renderChips();
+            drawChart();
+            renderTable();
+          });
+        });
+      }
+
+      function drawDiamond(ctx, x, y, r) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - r * 1.25);
+        ctx.lineTo(x + r * 1.25, y);
+        ctx.lineTo(x, y + r * 1.25);
+        ctx.lineTo(x - r * 1.25, y);
+        ctx.closePath();
+      }
+
+      function placeLabels(pts, bounds) {
+        const n = pts.length;
+        const labels = pts.map((p, i) => ({
+          x: p.px + 34,
+          y: p.py + (i % 2 === 0 ? -10 : 10),
+          w: Math.max(p.tag.length, 5) * 6.8 + 14,
+          h: 21,
+          anchorX: p.px,
+          anchorY: p.py,
+          tag: p.tag,
+          color: p.color
+        }));
+
+        for (let iter = 0; iter < 240; iter++) {
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+              const minW = 0.5 * (labels[i].w + labels[j].w) + 6;
+              const minH = 21;
+              const dx = labels[i].x - labels[j].x;
+              const dy = labels[i].y - labels[j].y;
+              if (Math.abs(dx) < minW && Math.abs(dy) < minH) {
+                const sy = dy > 0 || (dy === 0 && i > j) ? 1 : -1;
+                const sx = dx > 0 || (dx === 0 && i % 2 === 0) ? 1 : -1;
+                const py = (minH - Math.abs(dy)) * 0.42 * sy;
+                const px = (minW - Math.abs(dx)) * 0.08 * sx;
+                labels[i].y += py; labels[j].y -= py;
+                labels[i].x += px; labels[j].x -= px;
+              }
+            }
+          }
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              const dx = labels[i].x - pts[j].px;
+              const dy = labels[i].y - pts[j].py;
+              if (Math.abs(dx) < 0.5 * labels[i].w + 9 && Math.abs(dy) < 14) {
+                const d = Math.hypot(dx, dy) || 1;
+                labels[i].x += (dx / d) * 5;
+                labels[i].y += (dy / d) * 5;
+              }
+            }
+            let tx = labels[i].anchorX + 38;
+            if (tx > bounds.right - 55) tx = labels[i].anchorX - 42;
+            labels[i].x += (tx - labels[i].x) * 0.04;
+            labels[i].y += (labels[i].anchorY - labels[i].y) * 0.02;
+            const hw = 0.5 * labels[i].w + 4;
+            labels[i].x = Math.max(bounds.left + hw, Math.min(bounds.right - hw, labels[i].x));
+            labels[i].y = Math.max(bounds.top + 14, Math.min(bounds.bottom - 14, labels[i].y));
+          }
+        }
+        return labels;
+      }
+
+      function drawChart() {
+        const canvas = document.getElementById("mainCanvas");
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const cs = getComputedStyle(document.documentElement);
+        const textCol = cs.getPropertyValue("--text").trim();
+        const mutedCol = cs.getPropertyValue("--muted").trim();
+        const gridCol = cs.getPropertyValue("--grid").trim();
+        const surfCol = cs.getPropertyValue("--surface").trim();
+        const borderCol = cs.getPropertyValue("--border").trim();
+
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = { left: 78, right: 32, top: 24, bottom: 48 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+        const bounds = { left: pad.left, right: W - pad.right, top: pad.top, bottom: H - pad.bottom };
+
+        const unitLabel = state.unit === "bpb" ? "Bits per UTF-8 Byte" : "Nats per UTF-8 Byte";
+        const visible = DATA.models.filter(m => {
+          if (!state.enabledFamilies.has(m.family)) return false;
+          const l = lossOf(m);
+          if (typeof l !== "number" || Number.isNaN(l)) return false;
+          if (state.view === "anthropic" && typeof m.eci !== "number") return false;
+          return true;
+        });
+
+        if (!visible.length) return;
+
+        let xOf, yOf, xMin, xMax, yMin, yMax, xTitle, yTitle;
+
+        if (state.view === "anthropic") {
+          const losses = visible.map(lossOf);
+          const ecis = visible.map(m => m.eci);
+          const lPad = (Math.max(...losses) - Math.min(...losses) || 0.05) * 0.12;
+          const ePad = (Math.max(...ecis) - Math.min(...ecis) || 10) * 0.14;
+          // Inverted X: higher loss on left, lower (better) loss on right
+          xMax = Math.max(...losses) + lPad; // left edge
+          xMin = Math.min(...losses) - lPad; // right edge
+          yMin = Math.min(...ecis) - ePad;
+          yMax = Math.max(...ecis) + ePad;
+
+          xOf = m => pad.left + ((xMax - lossOf(m)) / (xMax - xMin)) * plotW;
+          yOf = m => pad.top + ((yMax - m.eci) / (yMax - yMin)) * plotH;
+          xTitle = `Base Model Loss (${unitLabel} — Lower / Better to the Right →)`;
+          yTitle = "Epoch Capabilities Index (ECI ↑)";
+        } else if (state.view === "openai") {
+          const times = visible.map(m => new Date(m.release_date).getTime());
+          const losses = visible.map(lossOf);
+          const tSpan = Math.max(...times) - Math.min(...times) || 86400000 * 90;
+          const lSpan = Math.max(...losses) - Math.min(...losses) || 0.05;
+          xMin = Math.min(...times) - tSpan * 0.08;
+          xMax = Math.max(...times) + tSpan * 0.12;
+          yMin = Math.min(...losses) - lSpan * 0.14;
+          yMax = Math.max(...losses) + lSpan * 0.14;
+
+          xOf = m => pad.left + ((new Date(m.release_date).getTime() - xMin) / (xMax - xMin)) * plotW;
+          yOf = m => pad.top + ((yMax - lossOf(m)) / (yMax - yMin)) * plotH;
+          xTitle = "Model Release Date";
+          yTitle = `Held-Out Loss (${unitLabel} ↓)`;
+        } else {
+          const pVal = m => state.paramMode === "active" ? m.active_params_b : m.total_params_b;
+          const logPs = visible.map(m => Math.log10(pVal(m)));
+          const losses = visible.map(lossOf);
+          const lSpan = Math.max(...losses) - Math.min(...losses) || 0.05;
+          xMin = Math.min(...logPs) - 0.12;
+          xMax = Math.max(...logPs) + 0.15;
+          yMin = Math.min(...losses) - lSpan * 0.14;
+          yMax = Math.max(...losses) + lSpan * 0.14;
+
+          xOf = m => pad.left + ((Math.log10(pVal(m)) - xMin) / (xMax - xMin)) * plotW;
+          yOf = m => pad.top + ((yMax - lossOf(m)) / (yMax - yMin)) * plotH;
+          xTitle = `${state.paramMode === "active" ? "Active" : "Total"} Parameters (Billions, Log Scale)`;
+          yTitle = `Held-Out Loss (${unitLabel} ↓)`;
+        }
+
+        // Grid & ticks
+        ctx.strokeStyle = gridCol;
+        ctx.lineWidth = 1;
+        ctx.font = "11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillStyle = mutedCol;
+
+        const yTicks = 6;
+        for (let i = 0; i <= yTicks; i++) {
+          const val = yMin + (i / yTicks) * (yMax - yMin);
+          const py = pad.top + ((yMax - val) / (yMax - yMin)) * plotH;
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(W - pad.right, py);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(state.view === "anthropic" ? val.toFixed(0) : val.toFixed(3), pad.left - 10, py);
+        }
+
+        if (state.view === "scaling") {
+          [1, 2, 4, 8, 14, 27, 35].forEach(tick => {
+            const lp = Math.log10(tick);
+            if (lp < xMin || lp > xMax) return;
+            const px = pad.left + ((lp - xMin) / (xMax - xMin)) * plotW;
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, H - pad.bottom);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(tick + "B", px, H - pad.bottom + 8);
+          });
+        } else {
+          const xTicks = 6;
+          for (let i = 0; i <= xTicks; i++) {
+            const frac = i / xTicks;
+            const px = pad.left + frac * plotW;
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, H - pad.bottom);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            if (state.view === "anthropic") {
+              const val = xMax - frac * (xMax - xMin);
+              ctx.fillText(val.toFixed(3), px, H - pad.bottom + 8);
+            } else {
+              const dt = new Date(xMin + frac * (xMax - xMin));
+              ctx.fillText(dt.toLocaleDateString("en-US", { month: "short", year: "numeric" }), px, H - pad.bottom + 8);
+            }
+          }
+        }
+
+        // Axes lines & titles
+        ctx.strokeStyle = borderCol;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, H - pad.bottom);
+        ctx.lineTo(W - pad.right, H - pad.bottom);
+        ctx.stroke();
+
+        ctx.fillStyle = textCol;
+        ctx.font = "600 12.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(xTitle, pad.left + plotW / 2, H - 12);
+
+        ctx.save();
+        ctx.translate(18, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(yTitle, 0, 0);
+        ctx.restore();
+
+        // OLS Fit on Anthropic view
+        let caption = "Diamonds = Mixture-of-Experts (MoE) · Circles = Dense models · Hover any point for domain breakdown";
+        if (state.view === "anthropic" && visible.length >= 2) {
+          const xs = visible.map(lossOf);
+          const ys = visible.map(m => m.eci);
+          const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+          const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+          let num = 0, dx2 = 0, dy2 = 0;
+          for (let i = 0; i < xs.length; i++) {
+            num += (xs[i] - mx) * (ys[i] - my);
+            dx2 += (xs[i] - mx) ** 2;
+            dy2 += (ys[i] - my) ** 2;
+          }
+          if (dx2 > 0 && dy2 > 0) {
+            const slope = num / dx2;
+            const intercept = my - slope * mx;
+            const r = num / Math.sqrt(dx2 * dy2);
+            const lx1 = xMax - 0.02 * (xMax - xMin);
+            const lx2 = xMin + 0.02 * (xMax - xMin);
+            const px1 = pad.left + ((xMax - lx1) / (xMax - xMin)) * plotW;
+            const py1 = pad.top + ((yMax - (slope * lx1 + intercept)) / (yMax - yMin)) * plotH;
+            const px2 = pad.left + ((xMax - lx2) / (xMax - xMin)) * plotW;
+            const py2 = pad.top + ((yMax - (slope * lx2 + intercept)) / (yMax - yMin)) * plotH;
+
+            ctx.save();
+            ctx.strokeStyle = mutedCol;
+            ctx.globalAlpha = 0.55;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.moveTo(px1, py1);
+            ctx.lineTo(px2, py2);
+            ctx.stroke();
+            ctx.restore();
+            caption = `OLS Correlation r = ${r.toFixed(2)} · Diamonds = MoE · Circles = Dense`;
+          }
+        }
+        document.getElementById("chartCaption").textContent = caption;
+
+        // Connect dense curves per family
+        const byFam = {};
+        visible.forEach(m => {
+          if (state.view === "scaling" && m.is_moe && state.paramMode === "active") return;
+          if (state.view === "anthropic" && m.is_moe) return;
+          (byFam[m.family] = byFam[m.family] || []).push(m);
+        });
+
+        Object.entries(byFam).forEach(([fam, list]) => {
+          if (list.length < 2 || state.view === "openai") return;
+          list.sort((a, b) => a.active_params_b - b.active_params_b);
+          ctx.save();
+          ctx.strokeStyle = FAMILY_COLORS[fam] || "#64748b";
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          list.forEach((m, idx) => {
+            const px = xOf(m), py = yOf(m);
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Connect per-lab frontier in OpenAI timeline view
+        if (state.view === "openai") {
+          const byLab = {};
+          visible.forEach(m => (byLab[m.lab] = byLab[m.lab] || []).push(m));
+          Object.values(byLab).forEach(list => {
+            const bestByDate = {};
+            list.forEach(m => {
+              if (!bestByDate[m.release_date] || lossOf(m) < lossOf(bestByDate[m.release_date])) {
+                bestByDate[m.release_date] = m;
+              }
+            });
+            const chain = Object.values(bestByDate).sort((a, b) => a.release_date.localeCompare(b.release_date));
+            if (chain.length >= 2) {
+              ctx.save();
+              ctx.strokeStyle = FAMILY_COLORS[chain[chain.length - 1].family] || textCol;
+              ctx.globalAlpha = 0.65;
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              chain.forEach((m, idx) => {
+                const px = xOf(m), py = yOf(m);
+                if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              });
+              ctx.stroke();
+              ctx.restore();
+            }
+          });
+        }
+
+        // Points & CI bars
+        const pts = visible.map(m => ({
+          model: m,
+          px: xOf(m),
+          py: yOf(m),
+          tag: shortTag(m),
+          color: FAMILY_COLORS[m.family] || "#64748b"
+        }));
+        state.screenPoints = pts;
+
+        if (state.view === "anthropic") {
+          pts.forEach(p => {
+            const m = p.model;
+            if (typeof m.eci_ci_low === "number" && typeof m.eci_ci_high === "number") {
+              const yLo = pad.top + ((yMax - m.eci_ci_low) / (yMax - yMin)) * plotH;
+              const yHi = pad.top + ((yMax - m.eci_ci_high) / (yMax - yMin)) * plotH;
+              ctx.save();
+              ctx.strokeStyle = p.color;
+              ctx.globalAlpha = 0.45;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(p.px, yLo);
+              ctx.lineTo(p.px, yHi);
+              ctx.stroke();
+              ctx.restore();
+            }
+          });
+        }
+
+        pts.forEach(p => {
+          const isHover = state.hoveredModel && state.hoveredModel.key === p.model.key;
+          const r = isHover ? 7.5 : 5.6;
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = surfCol;
+          ctx.lineWidth = isHover ? 2.2 : 1.4;
+          if (p.model.is_moe) {
+            drawDiamond(ctx, p.px, p.py, r);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.px, p.py, r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Non-overlapping labels
+        const placed = placeLabels(pts, bounds);
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        placed.forEach(lbl => {
+          const dist = Math.hypot(lbl.x - lbl.anchorX, lbl.y - lbl.anchorY);
+          if (dist > 22) {
+            ctx.save();
+            ctx.strokeStyle = mutedCol;
+            ctx.globalAlpha = 0.55;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(lbl.anchorX, lbl.anchorY);
+            ctx.lineTo(lbl.x, lbl.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.fillStyle = surfCol;
+          ctx.globalAlpha = 0.86;
+          ctx.fillRect(lbl.x - lbl.w / 2, lbl.y - 9.5, lbl.w, 19);
+          ctx.restore();
+
+          ctx.fillStyle = lbl.color;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(lbl.tag, lbl.x, lbl.y);
+        });
+      }
+
+      // Table rendering
+      function renderTable() {
+        const rows = DATA.models
+          .filter(m => state.enabledFamilies.has(m.family))
+          .map(m => ({
+            ...m,
+            arxiv_bpb: (m.domain_bpb || {}).arxiv ?? Infinity,
+            code_bpb: (m.domain_bpb || {}).code ?? Infinity,
+            wiki_bpb: (m.domain_bpb || {}).wikipedia ?? Infinity
+          }));
+
+        rows.sort((a, b) => {
+          const va = a[state.sortKey] ?? (state.sortAsc ? Infinity : -Infinity);
+          const vb = b[state.sortKey] ?? (state.sortAsc ? Infinity : -Infinity);
+          if (typeof va === "string") return state.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+          return state.sortAsc ? va - vb : vb - va;
+        });
+
+        const tbody = document.querySelector("#modelTable tbody");
+        tbody.innerHTML = rows.map(m => {
+          const col = FAMILY_COLORS[m.family] || "#64748b";
+          const moeBadge = m.is_moe ? ` <span class="badge">MoE</span>` : "";
+          const paramsStr = m.is_moe
+            ? `${m.active_params_b.toFixed(1)}B / ${m.total_params_b.toFixed(0)}B`
+            : `${m.active_params_b.toFixed(1)}B`;
+          return `<tr>
+            <td>
+              <a href="https://huggingface.co/${m.base_hf_id}" target="_blank" rel="noopener"><strong>${m.key}</strong></a>${moeBadge}
+            </td>
+            <td><span class="dot" style="background:${col}; margin-right:6px;"></span>${m.lab} · ${m.family}</td>
+            <td>${m.release_date}</td>
+            <td class="num">${paramsStr}</td>
+            <td class="num"><strong>${m.bits_per_byte.toFixed(4)}</strong></td>
+            <td class="num">${m.nats_per_byte.toFixed(4)}</td>
+            <td class="num">${Number.isFinite(m.arxiv_bpb) ? m.arxiv_bpb.toFixed(4) : "—"}</td>
+            <td class="num">${Number.isFinite(m.code_bpb) ? m.code_bpb.toFixed(4) : "—"}</td>
+            <td class="num">${Number.isFinite(m.wiki_bpb) ? m.wiki_bpb.toFixed(4) : "—"}</td>
+            <td class="num">${typeof m.eci === "number" ? m.eci.toFixed(1) : "—"}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      // Hover interactions
+      const canvas = document.getElementById("mainCanvas");
+      const tooltip = document.getElementById("tooltip");
+
+      canvas.addEventListener("mousemove", e => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        let best = null, bestDist = 24;
+        state.screenPoints.forEach(p => {
+          const d = Math.hypot(p.px - mx, p.py - my);
+          if (d < bestDist) { bestDist = d; best = p.model; }
+        });
+
+        if (best !== state.hoveredModel) {
+          state.hoveredModel = best;
+          drawChart();
+        }
+
+        if (best) {
+          const db = best.domain_bpb || {};
+          tooltip.style.display = "block";
+          tooltip.style.left = Math.min(e.clientX + 16, window.innerWidth - 275) + "px";
+          tooltip.style.top = Math.max(e.clientY - 20, 12) + "px";
+          tooltip.innerHTML = `
+            <div class="tt-head">
+              <span>${best.family} ${best.size_label}</span>
+              <span class="badge">${best.is_moe ? "MoE" : "Dense"}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">
+              ${best.lab} · Released ${best.release_date}
+            </div>
+            <div class="tt-grid">
+              <span class="tt-k">Overall BPB</span><span class="tt-v">${best.bits_per_byte.toFixed(4)}</span>
+              <span class="tt-k">Nats / Byte</span><span class="tt-v">${best.nats_per_byte.toFixed(4)}</span>
+              <span class="tt-k">ArXiv / Code / Wiki</span>
+              <span class="tt-v">${(db.arxiv ?? 0).toFixed(3)} / ${(db.code ?? 0).toFixed(3)} / ${(db.wikipedia ?? 0).toFixed(3)}</span>
+              <span class="tt-k">ECI Capability</span>
+              <span class="tt-v">${typeof best.eci === "number" ? best.eci.toFixed(1) : "—"}</span>
+              <span class="tt-k">Active / Total Params</span>
+              <span class="tt-v">${best.active_params_b.toFixed(1)}B / ${best.total_params_b.toFixed(1)}B</span>
+            </div>
+          `;
+        } else {
+          tooltip.style.display = "none";
+        }
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        state.hoveredModel = null;
+        tooltip.style.display = "none";
+        drawChart();
+      });
+
+      // Control bindings
+      document.querySelectorAll("#viewTabs .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#viewTabs .seg-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.view = btn.dataset.view;
+          document.getElementById("paramTabs").style.display = state.view === "scaling" ? "inline-flex" : "none";
+          drawChart();
+        });
+      });
+
+      document.querySelectorAll("#domainTabs .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#domainTabs .seg-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.domain = btn.dataset.domain;
+          drawChart();
+        });
+      });
+
+      document.querySelectorAll("#unitTabs .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#unitTabs .seg-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.unit = btn.dataset.unit;
+          drawChart();
+        });
+      });
+
+      document.querySelectorAll("#paramTabs .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#paramTabs .seg-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.paramMode = btn.dataset.param;
+          drawChart();
+        });
+      });
+
+      document.querySelectorAll("#modelTable th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.sort;
+          if (state.sortKey === k) state.sortAsc = !state.sortAsc;
+          else { state.sortKey = k; state.sortAsc = k !== "eci"; }
+          renderTable();
+        });
+      });
+
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        drawChart();
+      });
+
+      window.addEventListener("resize", drawChart);
+
+      renderKPIs();
+      renderChips();
+      renderTable();
+      drawChart();
+    })();
+  </script>
+</body>
+</html>
