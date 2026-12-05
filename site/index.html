@@ -29,6 +29,7 @@
       --warning: #fbbf24;
     }
     * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; max-width: 100%; }
     body {
       margin: 0;
       background: var(--background);
@@ -41,30 +42,36 @@
     a { color: var(--primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 56px; display: flex; flex-direction: column; gap: 16px; }
+    .wrap > * { min-width: 0; max-width: 100%; }
     header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
     h1 { margin: 0; font-size: 24px; font-weight: 750; letter-spacing: -0.02em; }
     .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); max-width: 760px; }
-    .hdr-btns { display: flex; align-items: center; gap: 8px; }
+    .hdr-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .btn {
       display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600;
       padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--card); color: var(--foreground); cursor: pointer; text-decoration: none;
     }
     .btn:hover { background: var(--sidebar); text-decoration: none; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
     .toolbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px; padding: 14px 16px 12px; border-bottom: 1px solid var(--card-border); font-size: 12px;
     }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--sidebar); border: 1px solid var(--border); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+    .seg {
+      display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px;
+      background: var(--sidebar); border: 1px solid var(--border);
+      max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    }
+    .seg::-webkit-scrollbar { display: none; }
     .seg button {
       border: 0; background: transparent; font-size: 12px; padding: 4px 10px; border-radius: 6px;
-      font-weight: 600; color: var(--muted-foreground); cursor: pointer; white-space: nowrap;
+      font-weight: 600; color: var(--muted-foreground); cursor: pointer; white-space: nowrap; flex: none;
     }
     .seg button:hover { color: var(--foreground); }
     .seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
-    .dd { position: relative; }
+    .dd { position: relative; max-width: 100%; }
     .ddbtn {
       display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 7px 10px;
       border-radius: 8px; background: var(--sidebar); border: 1px solid var(--border);
@@ -73,7 +80,7 @@
     .ddbtn:hover { background: var(--card); }
     .ddpanel {
       display: none; position: absolute; left: 0; top: 100%; margin-top: 4px; z-index: 40;
-      width: 260px; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      width: 260px; max-width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 8px;
     }
     .ddpanel.open { display: block; }
@@ -83,8 +90,8 @@
     .chart-hdr { padding: 12px 16px 0; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
     .chart-title { font-size: 14px; font-weight: 650; }
     .chart-sub { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
-    .legend { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted-foreground); padding-top: 2px; }
-    .canvas-box { position: relative; padding: 0 8px; height: 470px; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12px; color: var(--muted-foreground); padding-top: 2px; }
+    .canvas-box { position: relative; padding: 0 8px; height: 470px; touch-action: pan-y; }
     canvas { width: 100%; height: 100%; display: block; }
     .insight {
       margin: 4px 16px 16px; border-radius: 8px; border: 1px solid var(--border);
@@ -92,11 +99,12 @@
     }
     .tbl-card { padding: 16px; }
     .tbl-hdr { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .tbl-wrap { overflow-x: auto; }
+    .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
     th { font-weight: 600; color: var(--muted-foreground); white-space: nowrap; user-select: none; cursor: pointer; padding: 8px; border-bottom: 1px solid var(--border); }
     th:hover, th.sorted { color: var(--foreground); }
     td { padding: 6px 8px; white-space: nowrap; border-bottom: 1px solid var(--card-border); }
+    th:first-child, td:first-child { position: sticky; left: 0; background: var(--card); z-index: 2; }
     tr.hot td { background: var(--sidebar); }
     td.domcol, th.domcol { background: color-mix(in srgb, var(--primary) 7%, transparent); }
     .bar-row { display: flex; align-items: center; gap: 8px; min-width: 145px; }
@@ -105,12 +113,27 @@
     .moe-pill { margin-left: 4px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; }
     footer { font-size: 12px; color: var(--muted-foreground); line-height: 1.5; padding: 0 4px; }
     #tip {
-      position: fixed; display: none; pointer-events: none; z-index: 50; width: 255px;
+      position: fixed; display: none; pointer-events: none; z-index: 50; width: 255px; max-width: calc(100vw - 16px);
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 12px;
     }
     .linkbtn { border: 0; background: none; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
     .muted { color: var(--muted-foreground); }
+    @media (max-width: 640px) {
+      .wrap { padding: 16px 12px 40px; gap: 12px; }
+      h1 { font-size: 20px; }
+      .sub { font-size: 12.5px; }
+      .toolbar { padding: 10px 10px; gap: 6px; }
+      .row { gap: 6px; width: 100%; }
+      .seg button { font-size: 11px; padding: 5px 7px; }
+      .ddbtn { font-size: 11.5px; padding: 5px 9px; }
+      .chart-hdr { padding: 10px 12px 0; }
+      .chart-title { font-size: 13.5px; }
+      .canvas-box { height: 375px; padding: 0 4px; }
+      .insight { margin: 4px 12px 12px; font-size: 12px; padding: 8px 10px; }
+      .tbl-card { padding: 12px; }
+      .bar-row { min-width: 110px; }
+    }
   </style>
 </head>
 <body>
@@ -300,66 +323,69 @@
       if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
     }
 
-    function buildScales(vis, X0, X1, Y0, Y1) {
+    function buildScales(vis, X0, X1, Y0, Y1, mobile = false) {
       const u = unitShort();
+      const nx = mobile ? 4 : 7, ny = mobile ? 5 : 6;
       if (st.view === "anthropic") {
-        const [l0, l1] = extent(vis.map(m => lossOf(m)), 0.07);
-        const [e0, e1] = extent(vis.flatMap(m => [m.eci_ci_low, m.eci_ci_high]), 0.04);
+        const [l0, l1] = extent(vis.map(m => lossOf(m)), mobile ? 0.09 : 0.07);
+        const [e0, e1] = extent(vis.flatMap(m => [m.eci_ci_low, m.eci_ci_high]), mobile ? 0.08 : 0.04);
         const x = lin(l1, l0, X0, X1), y = lin(e0, e1, Y1, Y0);
-        const xt = niceTicks(l0, l1, 7), yt = niceTicks(e0, e1, 6);
+        const xt = niceTicks(l0, l1, nx), yt = niceTicks(e0, e1, ny);
         return {
           x, y, px: m => x(lossOf(m)), py: m => y(m.eci), l0, l1,
           xTicks: xt.vals, xTick: x, xFmt: v => v.toFixed(xt.dec),
           yTicks: yt.vals, yFmt: v => v.toFixed(yt.dec),
-          xLabel: `Base-model held-out loss (${u})   ·   lower is better →`,
-          yLabel: "ECI of post-trained release ↑"
+          xLabel: mobile ? `Base loss (${u}, lower →)` : `Base-model held-out loss (${u})   ·   lower is better →`,
+          yLabel: mobile ? "ECI ↑" : "ECI of post-trained release ↑"
         };
       }
       if (st.view === "openai") {
         const ts = vis.map(m => dateOf(m).getTime());
         const span = (Math.max(...ts) - Math.min(...ts)) || 1e10;
-        const t0 = Math.min(...ts) - span * 0.05, t1 = Math.max(...ts) + span * 0.10;
+        const t0 = Math.min(...ts) - span * 0.05, t1 = Math.max(...ts) + span * (mobile ? 0.14 : 0.10);
         const [l0, l1] = extent(vis.map(m => lossOf(m)), 0.08);
         const x = lin(t0, t1, X0, X1), y = lin(l0, l1, Y1, Y0);
-        const yt = niceTicks(l0, l1, 6);
+        const yt = niceTicks(l0, l1, ny);
         let xt = [];
         for (let yr = new Date(t0).getFullYear(); yr <= new Date(t1).getFullYear(); yr++) {
-          [0, 6].forEach(mo => { const d = new Date(yr, mo, 1); if (d >= t0 && d <= t1) xt.push(d); });
+          (mobile ? [0] : [0, 6]).forEach(mo => { const d = new Date(yr, mo, 1); if (d >= t0 && d <= t1) xt.push(d); });
         }
-        if (xt.length > 8) xt = xt.filter(d => d.getMonth() === 0);
+        if (xt.length > (mobile ? 4 : 8)) xt = xt.filter(d => d.getMonth() === 0);
         return {
           x, y, px: m => x(dateOf(m).getTime()), py: m => y(lossOf(m)),
-          xTicks: xt, xTick: d => x(d.getTime()), xFmt: fmtMonth,
+          xTicks: xt, xTick: d => x(d.getTime()), xFmt: d => mobile ? String(d.getFullYear()) : fmtMonth(d),
           yTicks: yt.vals, yFmt: v => v.toFixed(yt.dec),
-          xLabel: "Release date of base checkpoint",
+          xLabel: mobile ? "Release date" : "Release date of base checkpoint",
           yLabel: `Held-out loss (${u}) ↓`
         };
       }
       const vals = vis.flatMap(m => (st.param === "active" && m.is_moe) ? [m.active_params_b, m.total_params_b] : [paramOf(m)]);
       const lg = vals.map(Math.log10);
       const span = (Math.max(...lg) - Math.min(...lg)) || 1;
-      const g0 = Math.min(...lg) - span * 0.05, g1 = Math.max(...lg) + span * 0.07;
+      const g0 = Math.min(...lg) - span * 0.05, g1 = Math.max(...lg) + span * (mobile ? 0.10 : 0.07);
       const xl = lin(g0, g1, X0, X1), x = v => xl(Math.log10(v));
       const [l0, l1] = extent(vis.map(m => lossOf(m)), 0.08);
-      const y = lin(l0, l1, Y1, Y0), yt = niceTicks(l0, l1, 6);
-      const xt = [0.5, 1, 2, 4, 8, 16, 32, 64].filter(v => Math.log10(v) >= g0 && Math.log10(v) <= g1);
+      const y = lin(l0, l1, Y1, Y0), yt = niceTicks(l0, l1, ny);
+      const candTicks = mobile ? [1, 2, 4, 8, 16, 32] : [0.5, 1, 2, 4, 8, 16, 32, 64];
+      const xt = candTicks.filter(v => Math.log10(v) >= g0 && Math.log10(v) <= g1);
       return {
         x, y, px: m => x(paramOf(m)), py: m => y(lossOf(m)),
         xTicks: xt, xTick: x, xFmt: v => `${v}B`,
         yTicks: yt.vals, yFmt: v => v.toFixed(yt.dec),
-        xLabel: `${st.param === "active" ? "Active" : "Total"} parameters (billions, log scale)`,
+        xLabel: mobile ? `${st.param === "active" ? "Active" : "Total"} params (log)` : `${st.param === "active" ? "Active" : "Total"} parameters (billions, log scale)`,
         yLabel: `Held-out loss (${u}) ↓`
       };
     }
 
-    function placeLabels(ctx, items, allPts, bounds, reserved) {
-      ctx.font = FONT(11, 600);
+    function placeLabels(ctx, items, allPts, bounds, reserved, mobile = false) {
+      const fSize = mobile ? 9.5 : 11;
+      ctx.font = FONT(fSize, 600);
       const placed = [...reserved], out = [];
-      const R = 8;
+      const R = mobile ? 6.5 : 8;
       const markers = allPts.map(p => ({ x: p.x - R, y: p.y - R, w: 2 * R, h: 2 * R }));
-      const order = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+      const order = mobile ? items : [...items].sort((a, b) => a.y - b.y || a.x - b.x);
       for (const p of order) {
-        const w = ctx.measureText(p.tag).width + 8, h = 16;
+        const w = ctx.measureText(p.tag).width + (mobile ? 6 : 8), h = mobile ? 14 : 16;
         const c = [
           [10, -h / 2], [-10 - w, -h / 2], [7, -h - 5], [7, 5], [-7 - w, -h - 5], [-7 - w, 5],
           [-w / 2, -h - 9], [-w / 2, 9], [20, -h / 2 - 16], [20, -h / 2 + 16],
@@ -371,12 +397,14 @@
           const r = { x: p.x + dx, y: p.y + dy, w, h };
           let s = i * 4;
           if (r.x < bounds.x0 || r.x + w > bounds.x1 || r.y < bounds.y0 || r.y + h > bounds.y1) s += 1e6;
-          placed.forEach(q => { s += overlap(r, q) * 12; });
-          markers.forEach(q => { s += overlap(r, q) * 8; });
+          placed.forEach(q => { s += overlap(r, q) * 14; });
+          markers.forEach(q => { s += overlap(r, q) * 9; });
           if (s < bestScore) { bestScore = s; best = r; }
         });
+        // On narrow mobile screens, skip non-hovered labels that still collide heavily
+        if (mobile && bestScore > 260 && !(st.hover && st.hover.key === p.m.key)) continue;
         placed.push(best);
-        out.push({ p, r: best });
+        out.push({ p, r: best, fSize });
       }
       return out;
     }
@@ -400,27 +428,28 @@
         return;
       }
 
-      const X0 = 64, X1 = W - 16, Y0 = 10, Y1 = H - 46;
-      const S = buildScales(vis, X0, X1, Y0, Y1);
+      const mobile = W < 560;
+      const X0 = mobile ? 46 : 64, X1 = W - (mobile ? 10 : 16), Y0 = 10, Y1 = H - (mobile ? 40 : 46);
+      const S = buildScales(vis, X0, X1, Y0, Y1, mobile);
       const focus = st.hover ? st.hover.family : null;
       const alphaOf = m => (!focus || m.family === focus) ? 1 : 0.16;
 
-      ctx.font = FONT(11);
+      ctx.font = FONT(mobile ? 10 : 11);
       S.yTicks.forEach(v => {
         const y = S.y(v); if (y < Y0 - 0.5 || y > Y1 + 0.5) return;
         line(ctx, X0, y, X1, y, T.border, 1, 1, [3, 4]);
-        text(ctx, S.yFmt(v), X0 - 8, y, T.muted, "right", "middle");
+        text(ctx, S.yFmt(v), X0 - (mobile ? 5 : 8), y, T.muted, "right", "middle");
       });
       S.xTicks.forEach(t => {
         const x = S.xTick(t); if (x < X0 - 0.5 || x > X1 + 0.5) return;
         line(ctx, x, Y0, x, Y1, T.border, 1, 1, [3, 4]);
-        text(ctx, S.xFmt(t), x, Y1 + 8, T.muted, "center", "top");
+        text(ctx, S.xFmt(t), x, Y1 + (mobile ? 6 : 8), T.muted, "center", "top");
       });
       line(ctx, X0, Y1, X1, Y1, T.muted, 0.5);
       line(ctx, X0, Y0, X0, Y1, T.muted, 0.5);
-      ctx.font = FONT(12, 600);
-      text(ctx, S.xLabel, (X0 + X1) / 2, H - 6, T.fg, "center", "bottom");
-      ctx.save(); ctx.translate(14, (Y0 + Y1) / 2); ctx.rotate(-Math.PI / 2);
+      ctx.font = FONT(mobile ? 11 : 12, 600);
+      text(ctx, S.xLabel, (X0 + X1) / 2, H - 5, T.fg, "center", "bottom");
+      ctx.save(); ctx.translate(mobile ? 11 : 14, (Y0 + Y1) / 2); ctx.rotate(-Math.PI / 2);
       text(ctx, S.yLabel, 0, 0, T.fg, "center", "middle"); ctx.restore();
 
       const pts = vis.map(m => ({ m, x: S.px(m), y: S.py(m), tag: tagOf(m) }));
@@ -436,12 +465,12 @@
           const xa = Math.min(...xs) - 12, xb = Math.max(...xs) + 12;
           ctx.save(); ctx.globalAlpha = 0.08; ctx.fillStyle = T.primary; ctx.fillRect(xa, Y0, xb - xa, Y1 - Y0); ctx.restore();
           const dE = Math.max(...stair.map(m => m.eci)) - Math.min(...stair.map(m => m.eci));
-          const lbl = `Similar base loss, +${dE.toFixed(0)} ECI*`;
-          ctx.font = FONT(11, 600);
+          const lbl = mobile ? `Same loss, +${dE.toFixed(0)} ECI*` : `Similar base loss, +${dE.toFixed(0)} ECI*`;
+          ctx.font = FONT(mobile ? 9.5 : 11, 600);
           const tw = ctx.measureText(lbl).width;
           const lx = Math.min(Math.max((xa + xb) / 2, X0 + tw / 2 + 4), X1 - tw / 2 - 4);
-          text(ctx, lbl, lx, Y0 + 6, T.primary, "center", "top");
-          reserved.push({ x: lx - tw / 2 - 4, y: Y0 + 2, w: tw + 8, h: 18 });
+          text(ctx, lbl, lx, Y0 + 5, T.primary, "center", "top");
+          reserved.push({ x: lx - tw / 2 - 4, y: Y0 + 2, w: tw + 8, h: mobile ? 15 : 18 });
         }
         const fit = pearson(vis.map(m => lossOf(m)), vis.map(m => m.eci));
         if (fit && isFinite(fit.r)) {
@@ -508,17 +537,32 @@
       });
       ctx.restore();
 
-      const placed = placeLabels(ctx, pts, pts, { x0: X0 + 2, x1: X1 - 2, y0: Y0 + 2, y1: Y1 - 2 }, reserved);
-      placed.forEach(({ p, r }) => {
+      // On narrow mobile viewports, prioritize hovered/landmark points first and drop colliding crowd labels
+      let labelCandidates = pts;
+      if (mobile && pts.length > 10) {
+        const priorityKeys = new Set([
+          ...(st.hover ? [st.hover.key] : []),
+          ...frontier(vis).map(m => m.key),
+          ...vis.filter(m => m.is_moe).map(m => m.key),
+          ...[...vis].sort((a, b) => lossOf(b) - lossOf(a)).slice(0, 2).map(m => m.key),
+          ...[...vis].sort((a, b) => (b.eci || 0) - (a.eci || 0)).slice(0, 3).map(m => m.key)
+        ]);
+        const pri = [...priorityKeys].map(k => pts.find(p => p.m.key === k)).filter(Boolean);
+        const rest = pts.filter(p => !priorityKeys.has(p.m.key)).sort((a, b) => a.y - b.y || a.x - b.x);
+        labelCandidates = [...pri, ...rest];
+      }
+
+      const placed = placeLabels(ctx, labelCandidates, pts, { x0: X0 + 2, x1: X1 - 2, y0: Y0 + 2, y1: Y1 - 2 }, reserved, mobile);
+      placed.forEach(({ p, r, fSize }) => {
         const c = colorOf(p.m), a = alphaOf(p.m) < 1 ? 0.22 : 1;
         const cx = Math.max(r.x, Math.min(p.x, r.x + r.w)), cy = Math.max(r.y, Math.min(p.y, r.y + r.h));
         const d = Math.hypot(cx - p.x, cy - p.y);
-        if (d > 13) {
+        if (d > (mobile ? 10 : 13)) {
           const ux = (cx - p.x) / d, uy = (cy - p.y) / d;
-          line(ctx, p.x + ux * 7, p.y + uy * 7, cx, cy, T.muted, 0.6 * a, 1);
+          line(ctx, p.x + ux * 6, p.y + uy * 6, cx, cy, T.muted, 0.6 * a, 1);
         }
         ctx.save(); ctx.globalAlpha = 0.88 * a; ctx.fillStyle = T.card; roundRect(ctx, r.x, r.y, r.w, r.h, 4); ctx.fill(); ctx.restore();
-        ctx.save(); ctx.globalAlpha = a; ctx.font = FONT(11, 600); text(ctx, p.tag, r.x + 4, r.y + r.h / 2 + 0.5, c, "left", "middle"); ctx.restore();
+        ctx.save(); ctx.globalAlpha = a; ctx.font = FONT(fSize || 11, 600); text(ctx, p.tag, r.x + (mobile ? 3 : 4), r.y + r.h / 2 + 0.5, c, "left", "middle"); ctx.restore();
       });
 
       st.pts = pts;
@@ -741,19 +785,20 @@
     }
 
     const canvas = $("chart"), tip = $("tip");
-    canvas.addEventListener("mousemove", e => {
-      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-      let hit = null, bd = 16;
+    function hitPoint(clientX, clientY, radius) {
+      const r = canvas.getBoundingClientRect(), mx = clientX - r.left, my = clientY - r.top;
+      let hit = null, bd = radius;
       st.pts.forEach(p => { const d = Math.hypot(p.x - mx, p.y - my); if (d < bd) { bd = d; hit = p.m; } });
-      canvas.style.cursor = hit ? "pointer" : "default";
-      if (hit !== st.hover) { st.hover = hit; draw(); markRow(); }
+      return hit;
+    }
+    function renderTip(hit, clientX, clientY, isTouch) {
       if (!hit) { tip.style.display = "none"; return; }
       const u = unitShort();
       const maxL = Math.max(...MODELS.map(m => lossOf(m, "arxiv")));
       const row = (d, label) => {
         const v = lossOf(hit, d), on = d === st.dom;
         return `<span style="${on ? "font-weight:600;" : ""}" class="${on ? "" : "muted"}">${label}</span>
-          <div class="bar-bg"><div class="bar-fg" style="width:${(v / maxL * 100).toFixed(0)}%;background:${colorOf(hit)}"></div></div>
+          <div class="bar-bg"><div class="bar-fg" style="width:${(v / maxL * 100).toFixed(0)}%;background:${esc(colorOf(hit))}"></div></div>
           <span style="${on ? "font-weight:600;" : ""}">${v.toFixed(4)}</span>`;
       };
       tip.innerHTML = `
@@ -772,13 +817,40 @@
         </div>`;
       tip.style.display = "block";
       const tw = tip.offsetWidth, th = tip.offsetHeight;
-      let x = e.clientX + 16, y = e.clientY + 16;
-      if (x + tw > window.innerWidth - 8) x = e.clientX - tw - 16;
-      if (y + th > window.innerHeight - 8) y = e.clientY - th - 16;
-      tip.style.left = Math.max(8, x) + "px";
-      tip.style.top = Math.max(8, y) + "px";
+      let x, y;
+      if (isTouch || window.innerWidth < 560) {
+        x = Math.round((window.innerWidth - tw) / 2);
+        y = clientY - th - 20 >= 8 ? clientY - th - 20 : clientY + 24;
+      } else {
+        x = clientX + 16; y = clientY + 16;
+        if (x + tw > window.innerWidth - 8) x = clientX - tw - 16;
+        if (y + th > window.innerHeight - 8) y = clientY - th - 16;
+      }
+      tip.style.left = Math.max(8, Math.min(window.innerWidth - tw - 8, x)) + "px";
+      tip.style.top = Math.max(8, Math.min(window.innerHeight - th - 8, y)) + "px";
+    }
+    canvas.addEventListener("pointermove", e => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      const hit = hitPoint(e.clientX, e.clientY, 16);
+      canvas.style.cursor = hit ? "pointer" : "default";
+      if (hit !== st.hover) { st.hover = hit; draw(); markRow(); }
+      renderTip(hit, e.clientX, e.clientY, false);
     });
-    canvas.addEventListener("mouseleave", () => { st.hover = null; tip.style.display = "none"; draw(); markRow(); });
+    canvas.addEventListener("pointerleave", e => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      st.hover = null; tip.style.display = "none"; draw(); markRow();
+    });
+    canvas.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse") return;
+      const hit = hitPoint(e.clientX, e.clientY, 28);
+      const next = (hit && st.hover && st.hover.key === hit.key) ? null : hit;
+      st.hover = next; draw(); markRow();
+      renderTip(next, e.clientX, e.clientY, true);
+    });
+    document.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" || e.target === canvas) return;
+      if (st.hover) { st.hover = null; tip.style.display = "none"; draw(); markRow(); }
+    });
 
     $("themeBtn").onclick = () => { document.documentElement.classList.toggle("dark"); draw(); };
 
