@@ -16,7 +16,11 @@
       "base_hf_id": "google/gemma-2b",
       "it_hf_id": "google/gemma-2b-it",
       "native_ctx": 8192,
-      "eci_aliases": ["Gemma 2B", "gemma-2b-it"]
+      "eci_aliases": [
+        "Gemma 2B",
+        "gemma-2b-it"
+      ],
+      "revision": "9cf48e52b224239de00d483ec8eb84fb8d0f3a3a"
     },
     {
       "key": "gemma-1-7b",
@@ -32,7 +36,11 @@
       "base_hf_id": "google/gemma-7b",
       "it_hf_id": "google/gemma-7b-it",
       "native_ctx": 8192,
-      "eci_aliases": ["Gemma 7B", "gemma-7b-it"]
+      "eci_aliases": [
+        "Gemma 7B",
+        "gemma-7b-it"
+      ],
+      "revision": "ff6768d9368919a1f025a54f9f5aa0ee591730bb"
     },
     {
       "key": "gemma-2-2b",
@@ -48,7 +56,11 @@
       "base_hf_id": "google/gemma-2-2b",
       "it_hf_id": "google/gemma-2-2b-it",
       "native_ctx": 8192,
-      "eci_aliases": ["Gemma 2 2B", "gemma-2-2b-it"]
+      "eci_aliases": [
+        "Gemma 2 2B",
+        "gemma-2-2b-it"
+      ],
+      "revision": "c5ebcd40d208330abc697524c919956e692655cf"
     },
     {
       "key": "gemma-2-9b",
@@ -64,7 +76,11 @@
       "base_hf_id": "google/gemma-2-9b",
       "it_hf_id": "google/gemma-2-9b-it",
       "native_ctx": 8192,
-      "eci_aliases": ["Gemma 2 9B", "gemma-2-9b-it"]
+      "eci_aliases": [
+        "Gemma 2 9B",
+        "gemma-2-9b-it"
+      ],
+      "revision": "33c193028431c2fde6c6e51f29e6f17b60cbfac6"
     },
     {
       "key": "gemma-2-27b",
@@ -80,7 +96,11 @@
       "base_hf_id": "google/gemma-2-27b",
       "it_hf_id": "google/gemma-2-27b-it",
       "native_ctx": 8192,
-      "eci_aliases": ["Gemma 2 27B", "gemma-2-27b-it"]
+      "eci_aliases": [
+        "Gemma 2 27B",
+        "gemma-2-27b-it"
+      ],
+      "revision": "938270f5272feb02779b55c2bb2fffdd0f53ff0c"
     },
     {
       "key": "gemma-3-1b",
@@ -96,7 +116,11 @@
       "base_hf_id": "google/gemma-3-1b-pt",
       "it_hf_id": "google/gemma-3-1b-it",
       "native_ctx": 32768,
-      "eci_aliases": ["Gemma 3 1B", "gemma-3-1b-it"]
+      "eci_aliases": [
+        "Gemma 3 1B",
+        "gemma-3-1b-it"
+      ],
+      "revision": "fcf18a2a879aab110ca39f8bffbccd5d49d8eb29"
     },
     {
       "key": "gemma-3-4b",
@@ -112,7 +136,11 @@
       "base_hf_id": "google/gemma-3-4b-pt",
       "it_hf_id": "google/gemma-3-4b-it",
       "native_ctx": 131072,
-      "eci_aliases": ["Gemma 3 4B", "gemma-3-4b-it"]
+      "eci_aliases": [
+        "Gemma 3 4B",
+        "gemma-3-4b-it"
+      ],
+      "revision": "cc012e0a6d0787b4adcc0fa2c4da74402494554d"
     },
     {
       "key": "gemma-3-12b",
@@ -128,7 +156,11 @@
       "base_hf_id": "google/gemma-3-12b-pt",
       "it_hf_id": "google/gemma-3-12b-it",
       "native_ctx": 131072,
-      "eci_aliases": ["Gemma 3 12B", "gemma-3-12b-it"]
+      "eci_aliases": [
+        "Gemma 3 12B",
+        "gemma-3-12b-it"
+      ],
+      "revision": "295efb63d01a7017928f273a94ebb86105c9526f"
     },
     {
       "key": "gemma-3-27b",
@@ -144,7 +176,11 @@
       "base_hf_id": "google/gemma-3-27b-pt",
       "it_hf_id": "google/gemma-3-27b-it",
       "native_ctx": 131072,
-      "eci_aliases": ["Gemma 3 27B", "gemma-3-27b-it"]
+      "eci_aliases": [
+        "Gemma 3 27B",
+        "gemma-3-27b-it"
+      ],
+      "revision": "9fe3c4ebc93fbadb14913801536d022054ef11cc"
     },
     {
       "key": "gemma-4-e2b",
@@ -160,7 +196,11 @@
       "base_hf_id": "google/gemma-4-E2B",
       "it_hf_id": "google/gemma-4-E2B-it",
       "native_ctx": 131072,
-      "eci_aliases": ["Gemma 4 E2B", "gemma-4-E2B-it"]
+      "eci_aliases": [
+        "Gemma 4 E2B",
+        "gemma-4-E2B-it"
+      ],
+      "revision": "433813a669639fd7eaa83155828e9000ed357d53"
     },
     {
       "key": "gemma-4-e4b",
@@ -176,7 +216,11 @@
       "base_hf_id": "google/gemma-4-E4B",
       "it_hf_id": "google/gemma-4-E4B-it",
       "native_ctx": 131072,
-      "eci_aliases": ["Gemma 4 E4B", "gemma-4-E4B-it"]
+      "eci_aliases": [
+        "Gemma 4 E4B",
+        "gemma-4-E4B-it"
+      ],
+      "revision": "11b8250ef59eb3ebc5dae7b21144d7b84f2c06dd"
     },
     {
       "key": "gemma-4-12b",
@@ -192,7 +236,11 @@
       "base_hf_id": "google/gemma-4-12B",
       "it_hf_id": "google/gemma-4-12B-it",
       "native_ctx": 131072,
-      "eci_aliases": ["Gemma 4 12B", "gemma-4-12B-it"]
+      "eci_aliases": [
+        "Gemma 4 12B",
+        "gemma-4-12B-it"
+      ],
+      "revision": "1a2c7729392586f5ecddae8807ee2ef741eabb9a"
     },
     {
       "key": "gemma-4-26b-a4b",
@@ -208,7 +256,11 @@
       "base_hf_id": "google/gemma-4-26B-A4B",
       "it_hf_id": "google/gemma-4-26B-A4B-it",
       "native_ctx": 262144,
-      "eci_aliases": ["Gemma 4 26B A4B", "Gemma 4 26B-A4B"]
+      "eci_aliases": [
+        "Gemma 4 26B A4B",
+        "Gemma 4 26B-A4B"
+      ],
+      "revision": "24548b62aa021d562695c04aaf7758a1ea47990b"
     },
     {
       "key": "gemma-4-31b",
@@ -224,7 +276,11 @@
       "base_hf_id": "google/gemma-4-31B",
       "it_hf_id": "google/gemma-4-31B-it",
       "native_ctx": 262144,
-      "eci_aliases": ["Gemma 4 31B IT", "Gemma 4 31B"]
+      "eci_aliases": [
+        "Gemma 4 31B IT",
+        "Gemma 4 31B"
+      ],
+      "revision": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89"
     },
     {
       "key": "qwen-2.5-7b",
@@ -240,7 +296,11 @@
       "base_hf_id": "Qwen/Qwen2.5-7B",
       "it_hf_id": "Qwen/Qwen2.5-7B-Instruct",
       "native_ctx": 131072,
-      "eci_aliases": ["Qwen2.5-7B-Instruct", "Qwen2.5-7B"]
+      "eci_aliases": [
+        "Qwen2.5-7B-Instruct",
+        "Qwen2.5-7B"
+      ],
+      "revision": "d149729398750b98c0af14eb82c78cfe92750796"
     },
     {
       "key": "qwen-3-8b",
@@ -256,7 +316,10 @@
       "base_hf_id": "Qwen/Qwen3-8B-Base",
       "it_hf_id": "Qwen/Qwen3-8B",
       "native_ctx": 131072,
-      "eci_aliases": ["Qwen3-8B"]
+      "eci_aliases": [
+        "Qwen3-8B"
+      ],
+      "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4"
     },
     {
       "key": "qwen-3-14b",
@@ -272,7 +335,10 @@
       "base_hf_id": "Qwen/Qwen3-14B-Base",
       "it_hf_id": "Qwen/Qwen3-14B",
       "native_ctx": 131072,
-      "eci_aliases": ["Qwen3-14B"]
+      "eci_aliases": [
+        "Qwen3-14B"
+      ],
+      "revision": "0b0bd3732e2c374d483664439ea334928b65f304"
     },
     {
       "key": "qwen-3-30b-a3b",
@@ -288,7 +354,11 @@
       "base_hf_id": "Qwen/Qwen3-30B-A3B-Base",
       "it_hf_id": "Qwen/Qwen3-30B-A3B",
       "native_ctx": 131072,
-      "eci_aliases": ["Qwen3-30B-A3B-Instruct (Jul 2025)", "Qwen3-30B-A3B"]
+      "eci_aliases": [
+        "Qwen3-30B-A3B-Instruct (Jul 2025)",
+        "Qwen3-30B-A3B"
+      ],
+      "revision": "1b75feb79f60b8dc6c5bc769a898c206a1c6a4f9"
     },
     {
       "key": "qwen-3.5-9b",
@@ -304,7 +374,10 @@
       "base_hf_id": "Qwen/Qwen3.5-9B-Base",
       "it_hf_id": "Qwen/Qwen3.5-9B",
       "native_ctx": 131072,
-      "eci_aliases": ["Qwen3.5-9B"]
+      "eci_aliases": [
+        "Qwen3.5-9B"
+      ],
+      "revision": "68c46c4b3498877f3ef123c856ecfde50c39f404"
     },
     {
       "key": "qwen-3.5-35b-a3b",
@@ -320,7 +393,10 @@
       "base_hf_id": "Qwen/Qwen3.5-35B-A3B-Base",
       "it_hf_id": "Qwen/Qwen3.5-35B-A3B",
       "native_ctx": 131072,
-      "eci_aliases": ["Qwen3.5-35B-A3B"]
+      "eci_aliases": [
+        "Qwen3.5-35B-A3B"
+      ],
+      "revision": "0f0813072d2358973511097385626f21fcb6d422"
     },
     {
       "key": "olmo-2-7b",
@@ -336,7 +412,11 @@
       "base_hf_id": "allenai/OLMo-2-1124-7B",
       "it_hf_id": "allenai/OLMo-2-1124-7B-Instruct",
       "native_ctx": 4096,
-      "eci_aliases": ["OLMo 2 7B", "OLMo-2-1124-7B-Instruct"]
+      "eci_aliases": [
+        "OLMo 2 7B",
+        "OLMo-2-1124-7B-Instruct"
+      ],
+      "revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032"
     },
     {
       "key": "olmo-2-32b",
@@ -352,7 +432,11 @@
       "base_hf_id": "allenai/OLMo-2-0325-32B",
       "it_hf_id": "allenai/OLMo-2-0325-32B-Instruct",
       "native_ctx": 4096,
-      "eci_aliases": ["OLMo 2 32B", "OLMo-2-0325-32B-Instruct"]
+      "eci_aliases": [
+        "OLMo 2 32B",
+        "OLMo-2-0325-32B-Instruct"
+      ],
+      "revision": "cc9d3cf9c7230b86ee6b84607b37db1c01e3f1ed"
     }
   ]
 }
