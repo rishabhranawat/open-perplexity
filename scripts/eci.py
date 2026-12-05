@@ -89,20 +89,36 @@ def match_eci_table(df: pd.DataFrame, models: list[dict]) -> dict[str, dict]:
     return matched
 
 
+MAX_ZIP_BYTES = 50_000_000
+MAX_CSV_BYTES = 15_000_000
+
+
 def load_epoch_bundle(cache_dir: Path) -> list[pd.DataFrame]:
     cache_dir.mkdir(parents=True, exist_ok=True)
     zip_path = cache_dir / "benchmark_data.zip"
     if not zip_path.exists():
         console.print(f"Downloading {BENCHMARK_ZIP_URL} ...")
-        resp = requests.get(BENCHMARK_ZIP_URL, timeout=60)
-        resp.raise_for_status()
-        zip_path.write_bytes(resp.content)
+        with requests.get(BENCHMARK_ZIP_URL, stream=True, timeout=60) as resp:
+            resp.raise_for_status()
+            chunks: list[bytes] = []
+            total = 0
+            for chunk in resp.iter_content(chunk_size=65_536):
+                total += len(chunk)
+                if total > MAX_ZIP_BYTES:
+                    raise ValueError(f"Archive exceeds {MAX_ZIP_BYTES} byte limit")
+                chunks.append(chunk)
+            zip_path.write_bytes(b"".join(chunks))
 
     eci_dfs: list[pd.DataFrame] = []
     with zipfile.ZipFile(io.BytesIO(zip_path.read_bytes())) as zf:
-        for name in zf.namelist():
-            if name.lower().endswith(".csv") and "eci" in name.lower():
-                eci_dfs.append(pd.read_csv(zf.open(name)))
+        for info in zf.infolist():
+            name = info.filename
+            if (
+                name.lower().endswith(".csv")
+                and "eci" in name.lower()
+                and 0 < info.file_size <= MAX_CSV_BYTES
+            ):
+                eci_dfs.append(pd.read_csv(zf.open(info)))
     return eci_dfs
 
 

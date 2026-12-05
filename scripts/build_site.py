@@ -108,7 +108,13 @@ def main() -> None:
     js_path = args.out_dir / "data.js"
     json_str = json.dumps(payload, indent=2)
     json_path.write_text(json_str + "\n", encoding="utf-8")
-    js_path.write_text(f"window.SUBSTRATE_DATA = {json_str};\n", encoding="utf-8")
+    # Escape closing script sequences and JS line terminators for safe inline/script loading
+    safe_js = (
+        json_str.replace("</", "<\\/")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    js_path.write_text(f"window.SUBSTRATE_DATA = {safe_js};\n", encoding="utf-8")
 
     console.print(
         f"[bold green]Exported {len(payload['models'])} models[/bold green] -> {js_path} & {json_path}"

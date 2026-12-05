@@ -18,6 +18,7 @@ import io
 import json
 import math
 import os
+import re
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -30,6 +31,23 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "llm-perplexity-frontier"
 VOLUME_NAME = "perplexity-eval-vol"
 HF_SECRET_NAME = os.environ.get("MODAL_HF_SECRET", "huggingface")
+
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+HF_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$")
+REV_RE = re.compile(r"^[A-Za-z0-9._/-]{1,64}$")
+
+
+def validate_model_meta(meta: dict) -> None:
+    key = str(meta.get("key", ""))
+    if not SLUG_RE.match(key):
+        raise ValueError(f"Invalid model key: {key!r}")
+    for field in ("base_hf_id", "it_hf_id"):
+        val = meta.get(field)
+        if val and not HF_ID_RE.match(str(val)):
+            raise ValueError(f"Invalid Hugging Face repo ID in {field}: {val!r}")
+    if rev := meta.get("revision"):
+        if not REV_RE.match(str(rev)) or ".." in str(rev):
+            raise ValueError(f"Invalid revision: {rev!r}")
 
 app = modal.App(APP_NAME)
 vol = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
@@ -63,6 +81,7 @@ def compute_byte_perplexity(
     docs: list[dict],
     max_length: int = 4096,
     stride: int = 2048,
+    revision: str | None = None,
 ) -> dict:
     """Score documents with a fixed-context sliding window and normalize by UTF-8 bytes."""
     import torch
@@ -73,8 +92,20 @@ def compute_byte_perplexity(
         AutoTokenizer,
     )
 
-    tokenizer = AutoTokenizer.from_pretrained(hf_id)
-    load_kwargs = {"dtype": torch.bfloat16, "device_map": "auto"}
+    if not HF_ID_RE.match(hf_id):
+        raise ValueError(f"Refusing invalid Hugging Face repo ID: {hf_id!r}")
+
+    # Enforce safetensors (no pickle deserialization) and disallow remote custom code execution.
+    tokenizer = AutoTokenizer.from_pretrained(
+        hf_id, revision=revision, trust_remote_code=False
+    )
+    load_kwargs = {
+        "dtype": torch.bfloat16,
+        "device_map": "auto",
+        "trust_remote_code": False,
+        "use_safetensors": True,
+        "revision": revision,
+    }
     try:
         model = AutoModelForCausalLM.from_pretrained(hf_id, **load_kwargs)
     except ValueError:
@@ -199,10 +230,19 @@ def _evaluate_worker(
     if max_docs:
         docs = docs[:max_docs]
 
+    validate_model_meta(model_meta)
+    if variant not in ("base", "it"):
+        raise ValueError(f"Invalid variant: {variant!r}")
     hf_id = model_meta["base_hf_id"] if variant == "base" else model_meta["it_hf_id"]
     print(f"[{model_meta['key']} ({variant})] Evaluating {hf_id} on {len(docs)} docs...")
 
-    metrics = compute_byte_perplexity(hf_id, docs, max_length=max_length, stride=stride)
+    metrics = compute_byte_perplexity(
+        hf_id,
+        docs,
+        max_length=max_length,
+        stride=stride,
+        revision=model_meta.get("revision"),
+    )
     record = {
         "key": model_meta["key"],
         "lab": model_meta.get("lab", "Google DeepMind"),
@@ -381,6 +421,8 @@ def main(
 
     cfg = json.loads((PROJECT_ROOT / config).read_text(encoding="utf-8"))
     selected = _select_models(cfg, buckets=buckets, models_csv=models)
+    for m in selected:
+        validate_model_meta(m)
     variants = ["base", "it"] if also_eval_it else ["base"]
 
     # Upload corpus and preserve any existing local checkpoints in the Modal Volume
@@ -390,7 +432,11 @@ def main(
             for line in local_output.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     rec = json.loads(line)
-                    remote_key = f"results/by_model/{rec['key']}__{rec.get('variant', 'base')}.json"
+                    rec_key = str(rec.get("key", ""))
+                    rec_var = str(rec.get("variant", "base"))
+                    if not SLUG_RE.match(rec_key) or rec_var not in ("base", "it"):
+                        raise ValueError(f"Invalid checkpoint key/variant in {local_output}: {rec_key!r}/{rec_var!r}")
+                    remote_key = f"results/by_model/{rec_key}__{rec_var}.json"
                     batch.put_file(io.BytesIO(json.dumps(rec).encode("utf-8")), remote_key)
 
     print(f"Dispatching {len(selected)} model(s) on Modal (window={max_length}/{stride})...")

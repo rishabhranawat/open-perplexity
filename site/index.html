@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';" />
   <title>Open Perplexity</title>
   <style>
     :root {
@@ -203,10 +204,18 @@
     const STAIR = ["gemma-1-7b", "gemma-2-9b", "gemma-4-e4b", "gemma-4-12b"];
 
     const st = { view: "anthropic", dom: "all", unit: "bpb", param: "active", fams: new Set(FAMS), sort: "overall", asc: true, hover: null, pts: [] };
+    const ALLOWED_QS = {
+      view: new Set(["anthropic", "openai", "scaling"]),
+      dom: new Set(["all", "arxiv", "code", "wikipedia"]),
+      unit: new Set(["bpb", "nats"]),
+      param: new Set(["active", "total"])
+    };
     const qs = new URLSearchParams(location.search);
-    ["view", "dom", "unit", "param"].forEach(k => { if (qs.get(k)) st[k] = qs.get(k); });
+    Object.entries(ALLOWED_QS).forEach(([k, set]) => { const v = qs.get(k); if (v && set.has(v)) st[k] = v; });
 
     const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const HF_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}\/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/;
     const FONT = (size, weight = 500) => `${weight} ${size}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
     const nameOf = m => `${m.family} ${m.size_label}`;
     const dateOf = m => new Date(m.release_date + "T00:00:00");
@@ -557,7 +566,7 @@
         if (stair.length === STAIR.length && st.dom === "all") {
           const lo = stair.reduce((a, b) => a.eci < b.eci ? a : b), hi = stair.reduce((a, b) => a.eci > b.eci ? a : b);
           const ls = stair.map(m => lossOf(m));
-          html += `But within the shaded band (${Math.min(...ls).toFixed(3)}–${Math.max(...ls).toFixed(3)} ${u}), ECI ranges from <b>${lo.eci.toFixed(1)}</b> (${nameOf(lo)}, ${dateOf(lo).getFullYear()}) to <b>${hi.eci.toFixed(1)}</b> (${nameOf(hi)}, ${dateOf(hi).getFullYear()}). Distillation and post-training add capability that base loss does not capture.`;
+          html += `But within the shaded band (${Math.min(...ls).toFixed(3)}–${Math.max(...ls).toFixed(3)} ${u}), ECI ranges from <b>${lo.eci.toFixed(1)}</b> (${esc(nameOf(lo))}, ${dateOf(lo).getFullYear()}) to <b>${hi.eci.toFixed(1)}</b> (${esc(nameOf(hi))}, ${dateOf(hi).getFullYear()}). Distillation and post-training add capability that base loss does not capture.`;
         }
         if (vis.some(m => m.est)) html += ` <span class="muted">*Hollow markers use estimated ECI, including two of the four models in the band.</span>`;
       } else if (st.view === "openai") {
@@ -566,7 +575,7 @@
           const a = rec[0], b = rec[rec.length - 1];
           const pct = (1 - lossOf(b) / lossOf(a)) * 100;
           const months = (dateOf(b).getFullYear() - dateOf(a).getFullYear()) * 12 + dateOf(b).getMonth() - dateOf(a).getMonth();
-          html = `The best open-weight score went from <b>${lossOf(a).toFixed(4)}</b> (${nameOf(a)}, ${fmtMonth(dateOf(a))}) to <b>${lossOf(b).toFixed(4)}</b> (${nameOf(b)}, ${fmtMonth(dateOf(b))}): <b>${pct.toFixed(1)}% lower</b> loss in ${months} months. Record holders: ${rec.map(nameOf).join(" → ")}.`;
+          html = `The best open-weight score went from <b>${lossOf(a).toFixed(4)}</b> (${esc(nameOf(a))}, ${fmtMonth(dateOf(a))}) to <b>${lossOf(b).toFixed(4)}</b> (${esc(nameOf(b))}, ${fmtMonth(dateOf(b))}): <b>${pct.toFixed(1)}% lower</b> loss in ${months} months. Record holders: ${rec.map(x => esc(nameOf(x))).join(" → ")}.`;
         } else html = `Only one model sets the frontier for the selected families.`;
       } else {
         const moes = vis.filter(m => m.is_moe).sort((a, b) => lossOf(a) - lossOf(b));
@@ -575,7 +584,7 @@
           const m = moes[0];
           const d = dense.reduce((a, b) => Math.abs(lossOf(a) - lossOf(m)) < Math.abs(lossOf(b) - lossOf(m)) ? a : b);
           const ratio = d.active_params_b / m.active_params_b;
-          html = `<b>${nameOf(m)}</b> reaches ${lossOf(m).toFixed(4)} ${u} while activating ${m.active_params_b.toFixed(1)}B parameters per token. The closest dense model, ${nameOf(d)} (${lossOf(d).toFixed(4)}), activates ${d.active_params_b.toFixed(1)}B, about <b>${ratio.toFixed(0)}× more</b>. Switch to total parameters to compare memory footprint instead.`;
+          html = `<b>${esc(nameOf(m))}</b> reaches ${lossOf(m).toFixed(4)} ${u} while activating ${m.active_params_b.toFixed(1)}B parameters per token. The closest dense model, ${esc(nameOf(d))} (${lossOf(d).toFixed(4)}), activates ${d.active_params_b.toFixed(1)}B, about <b>${ratio.toFixed(0)}× more</b>. Switch to total parameters to compare memory footprint instead.`;
         } else html = `Within each family, loss falls roughly linearly in log-parameters. Newer families sit lower at every size.`;
       }
       $("insight").innerHTML = html;
@@ -589,19 +598,19 @@
         return n === fams.length && fams.every(f => st.fams.has(f));
       });
       const label = n === FAMS.length ? "All families" : soloLab ? soloLab : n === 1 ? [...st.fams][0] : `${n} of ${FAMS.length} families`;
-      btn.innerHTML = `<span class="muted">Models:</span> ${label}
+      btn.innerHTML = `<span class="muted">Models:</span> ${esc(label)}
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
 
       panel.innerHTML = LABS.map(lab => {
         const fams = FAMS.filter(f => FAM_LAB[f] === lab);
         return `<div style="margin-bottom:4px;">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px 2px;">
-            <span style="font-weight:600;font-size:12px;" class="muted">${lab}</span>
-            <button type="button" data-only="${lab}" class="linkbtn">Only</button>
+            <span style="font-weight:600;font-size:12px;" class="muted">${esc(lab)}</span>
+            <button type="button" data-only="${esc(lab)}" class="linkbtn">Only</button>
           </div>
           ${fams.map(f => `<label class="famrow">
-            <input type="checkbox" data-fam="${f}" ${st.fams.has(f) ? "checked" : ""} style="accent-color:var(--primary);" />
-            <span class="dot" style="background:${FAMILY_COLORS[f]}"></span>${f}
+            <input type="checkbox" data-fam="${esc(f)}" ${st.fams.has(f) ? "checked" : ""} style="accent-color:var(--primary);" />
+            <span class="dot" style="background:${esc(FAMILY_COLORS[f])}"></span>${esc(f)}
             <span style="margin-left:auto;" class="muted">${MODELS.filter(m => m.family === f).length}</span>
           </label>`).join("")}
         </div>`;
@@ -672,13 +681,16 @@
         const m = r.m, c = colorOf(m);
         const dc = d => d === st.dom ? " domcol" : "";
         const eciCell = typeof m.eci === "number" ? bar((m.eci - eMin) / (eMax - eMin), m.eci.toFixed(1) + (m.est ? "*" : ""), c) : "—";
-        return `<tr data-key="${m.key}">
+        const nameLink = HF_ID_RE.test(m.base_hf_id || "")
+          ? `<a href="https://huggingface.co/${encodeURI(m.base_hf_id)}" target="_blank" rel="noopener noreferrer" style="color:inherit;">${esc(r.name)}</a>`
+          : esc(r.name);
+        return `<tr data-key="${esc(m.key)}">
           <td>
             <div style="display:flex;align-items:center;gap:8px;">
-              <span class="dot" style="background:${c}"></span>
+              <span class="dot" style="background:${esc(c)}"></span>
               <div>
-                <div style="font-weight:600;"><a href="https://huggingface.co/${m.base_hf_id}" target="_blank" rel="noopener" style="color:inherit;">${r.name}</a>${m.is_moe ? `<span class="moe-pill">MoE</span>` : ""}</div>
-                <div class="muted">${m.lab}</div>
+                <div style="font-weight:600;">${nameLink}${m.is_moe ? `<span class="moe-pill">MoE</span>` : ""}</div>
+                <div class="muted">${esc(m.lab)}</div>
               </div>
             </div>
           </td>
@@ -746,10 +758,10 @@
       };
       tip.innerHTML = `
         <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;">
-          <span class="dot" style="background:${colorOf(hit)}"></span>${nameOf(hit)}
+          <span class="dot" style="background:${esc(colorOf(hit))}"></span>${esc(nameOf(hit))}
           <span style="margin-left:auto;" class="moe-pill">${hit.is_moe ? "MoE" : "Dense"}</span>
         </div>
-        <div class="muted" style="margin:2px 0 8px;">${hit.lab} · ${fmtMonth(dateOf(hit))} · ${paramsText(hit)}</div>
+        <div class="muted" style="margin:2px 0 8px;">${esc(hit.lab)} · ${fmtMonth(dateOf(hit))} · ${paramsText(hit)}</div>
         <div class="muted" style="margin-bottom:4px;">Held-out loss (${u})</div>
         <div style="display:grid;grid-template-columns:64px 1fr 48px;gap:4px 8px;align-items:center;font-variant-numeric:tabular-nums;">
           ${row("all", "All text")}${row("arxiv", "ArXiv")}${row("code", "Code")}${row("wikipedia", "Wikipedia")}

@@ -26,8 +26,49 @@ from rich.console import Console
 from rich.table import Table
 
 console = Console()
-USER_AGENT = "llm-perplexity-frontier/0.1 (https://github.com/google-deepmind; research eval)"
+USER_AGENT = "open-perplexity/0.1 (research benchmark)"
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom"}
+
+MAX_DOWNLOAD_BYTES = 25_000_000
+MAX_MEMBER_BYTES = 4_000_000
+MAX_TAR_MEMBERS = 60
+
+SECRET_PATTERNS = [
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"gh[pousr]_[A-Za-z0-9_]{20,}"),
+    re.compile(r"hf_[A-Za-z0-9]{20,}"),
+    re.compile(r"sk-(?:proj-|ant-)?[A-Za-z0-9_-]{24,}"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"xox[baprs]-[0-9A-Za-z-]{10,}"),
+]
+
+
+def _contains_secret(text: str) -> bool:
+    return any(p.search(text) for p in SECRET_PATTERNS)
+
+
+def _fetch_capped(session: requests.Session, url: str, max_bytes: int = MAX_DOWNLOAD_BYTES, **kwargs) -> bytes | None:
+    """Stream an HTTP GET response and abort if body exceeds max_bytes."""
+    kwargs.setdefault("timeout", 30)
+    with session.get(url, stream=True, **kwargs) as resp:
+        if not resp.ok:
+            return None
+        chunks: list[bytes] = []
+        total = 0
+        for chunk in resp.iter_content(chunk_size=65_536):
+            total += len(chunk)
+            if total > max_bytes:
+                return None
+            chunks.append(chunk)
+        return b"".join(chunks)
+
+
+def _safe_parse_xml(xml_bytes: bytes) -> ET.Element:
+    """Reject DTD / entity declarations before ElementTree parsing."""
+    head = xml_bytes[:4096].upper()
+    if b"<!DOCTYPE" in head or b"<!ENTITY" in head:
+        raise ValueError("Refusing XML payload containing DOCTYPE or ENTITY declarations")
+    return ET.fromstring(xml_bytes)
 
 
 def _extract_latex_body(raw_bytes: bytes) -> str | None:
@@ -36,14 +77,25 @@ def _extract_latex_body(raw_bytes: bytes) -> str | None:
 
     try:
         with tarfile.open(fileobj=io.BytesIO(raw_bytes), mode="r:*") as tar:
-            for member in tar.getmembers():
-                if member.isfile() and member.name.lower().endswith(".tex"):
+            for idx, member in enumerate(tar):
+                if idx >= MAX_TAR_MEMBERS:
+                    break
+                if (
+                    member.isfile()
+                    and 0 < member.size <= MAX_MEMBER_BYTES
+                    and member.name.lower().endswith(".tex")
+                ):
                     handle = tar.extractfile(member)
                     if handle:
-                        candidates.append(handle.read().decode("utf-8", errors="ignore"))
+                        data = handle.read(MAX_MEMBER_BYTES + 1)
+                        if len(data) <= MAX_MEMBER_BYTES:
+                            candidates.append(data.decode("utf-8", errors="ignore"))
     except tarfile.TarError:
         try:
-            candidates.append(gzip.decompress(raw_bytes).decode("utf-8", errors="ignore"))
+            with gzip.GzipFile(fileobj=io.BytesIO(raw_bytes)) as gz:
+                data = gz.read(MAX_MEMBER_BYTES + 1)
+                if len(data) <= MAX_MEMBER_BYTES:
+                    candidates.append(data.decode("utf-8", errors="ignore"))
         except OSError:
             return None
 
@@ -83,7 +135,10 @@ def fetch_arxiv(cutoff_date: str, target_bytes: int, max_chars: int = 35_000) ->
             f"&sortBy=submittedDate&sortOrder=descending&max_results=25"
         )
         try:
-            root = ET.fromstring(session.get(url, timeout=30).text)
+            xml_payload = _fetch_capped(session, url, max_bytes=5_000_000)
+            if not xml_payload:
+                continue
+            root = _safe_parse_xml(xml_payload)
         except Exception as exc:
             console.print(f"[yellow]ArXiv warning ({cat}): {exc}[/yellow]")
             continue
@@ -97,11 +152,13 @@ def fetch_arxiv(cutoff_date: str, target_bytes: int, max_chars: int = 35_000) ->
                 continue
 
             arxiv_id = raw_id.rstrip("/").split("/")[-1]
+            if not re.match(r"^[0-9]{4}\.[0-9]{4,5}(?:v[0-9]+)?$", arxiv_id):
+                continue
             text = None
             try:
-                ep = session.get(f"https://arxiv.org/e-print/{arxiv_id}", timeout=30)
-                if ep.status_code == 200:
-                    text = _extract_latex_body(ep.content)
+                ep_bytes = _fetch_capped(session, f"https://arxiv.org/e-print/{arxiv_id}")
+                if ep_bytes:
+                    text = _extract_latex_body(ep_bytes)
             except Exception:
                 pass
 
@@ -197,11 +254,14 @@ def fetch_github(cutoff_date: str, target_bytes: int, max_chars: int = 30_000) -
                     break
                 raw_url = f"https://raw.githubusercontent.com/{full_name}/{branch}/{rel_path}"
                 try:
-                    raw = session.get(raw_url, timeout=20)
-                    if not raw.ok:
+                    raw_bytes = _fetch_capped(session, raw_url, max_bytes=200_000, timeout=20)
+                    if not raw_bytes:
                         continue
-                    text = raw.text[:max_chars].strip()
+                    text = raw_bytes.decode("utf-8", errors="ignore")[:max_chars].strip()
                 except Exception:
+                    continue
+
+                if _contains_secret(text):
                     continue
 
                 n_bytes = len(text.encode("utf-8"))

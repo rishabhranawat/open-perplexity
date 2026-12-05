@@ -16,7 +16,7 @@ Follow this checklist whenever adding new open-weight models to the repository.
 
 1. Confirm that a **base pretrained** Hugging Face checkpoint exists (never measure raw corpus perplexity on an instruction-tuned / RLHF checkpoint, as post-training shifts token entropy).
 2. Confirm the model's pretraining cutoff / release date is **strictly earlier** than `cutoff_date` in [configs/models.json](../../../configs/models.json) (`2026-06-01` for the current holdout). If evaluating a newer model released after the holdout date, build a newer post-cutoff holdout snapshot first with `scripts/dataset.py`.
-3. Verify Hugging Face download access (`HfApi().auth_check(base_hf_id)`) and check `config.json` architecture support in `transformers`.
+3. Verify Hugging Face download access (`HfApi().auth_check(base_hf_id)`), confirm the repository publishes `.safetensors` weights (`eval.py` enforces `use_safetensors=True` and `trust_remote_code=False`), and optionally pin `"revision"` to a specific commit SHA in `configs/models.json`. Use a **read-only** fine-grained `HF_TOKEN` inside Modal's `huggingface` secret.
 
 ## 2. Register the Model in `configs/models.json`
 
