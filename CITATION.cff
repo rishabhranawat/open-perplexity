@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite it as below."
+title: "Open Perplexity: Byte-normalized pretraining loss vs. capabilities across open-weight LLMs"
+type: software
+authors:
+  - family-names: Ranawat
+    given-names: Rishabh
+repository-code: "https://github.com/rishabhranawat/open-perplexity"
+url: "https://rishabhranawat.github.io/open-perplexity/"
+license: MIT
+date-released: "2026-12-05"
+keywords:
+  - llm
+  - evaluation
+  - perplexity
+  - bits-per-byte
+  - scaling-laws

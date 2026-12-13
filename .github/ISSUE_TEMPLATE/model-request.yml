@@ -1,0 +1,34 @@
+name: Request a model
+description: Suggest an open-weight base model to score on the held-out corpus
+title: "Model request: "
+labels: ["model-request"]
+body:
+  - type: input
+    id: base_hf_id
+    attributes:
+      label: Base checkpoint on Hugging Face
+      description: The pretrained (not instruction-tuned) model ID, with `.safetensors` weights.
+      placeholder: mistralai/Mistral-Small-24B-Base-2501
+    validations:
+      required: true
+  - type: input
+    id: it_hf_id
+    attributes:
+      label: Instruction-tuned release (for ECI matching)
+      placeholder: mistralai/Mistral-Small-24B-Instruct-2501
+  - type: input
+    id: release_date
+    attributes:
+      label: Release date
+      placeholder: 2025-01-30
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this model?
+      description: What would it add to the comparison (new lab, new architecture, an interesting size)?
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I can run the evaluation and open a PR myself (see "Adding a Model" in the README)
