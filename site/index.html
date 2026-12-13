@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';" />
   <title>Open Perplexity</title>
+  <meta name="description" content="Does lower pretraining loss mean a smarter model? Byte-normalized loss vs. Epoch Capabilities Index across 22 open-weight LLMs (Gemma, Qwen, OLMo)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Open Perplexity: pretraining loss vs. capabilities across open-weight LLMs" />
+  <meta property="og:description" content="Byte-normalized held-out loss vs. Epoch Capabilities Index for 22 open-weight models. r = -0.83." />
+  <meta property="og:url" content="https://rishabhranawat.github.io/open-perplexity/" />
+  <meta property="og:image" content="https://rishabhranawat.github.io/open-perplexity/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <style>
     :root {
       --background: #f8fafc;
@@ -200,7 +207,7 @@
       Holdout: 40 documents (ArXiv LaTeX 273 KB, GitHub code 236 KB, Wikipedia 7 KB) created after 2026-06-01.
       Loss is total negative log-likelihood divided by UTF-8 bytes, scored with a 4,096-token strided window and a &lt;bos&gt; anchor on every window.
       ECI from Epoch AI; values marked * are estimates for variants not yet in Epoch's table.
-      To add a model, see the <a href="https://github.com/rishabhranawat/open-perplexity#adding-a-model--creating-a-pull-request" target="_blank" rel="noopener">contributing guide</a>.
+      To add a model, see the <a href="https://github.com/rishabhranawat/open-perplexity#adding-a-model" target="_blank" rel="noopener">contributing guide</a>.
     </footer>
   </div>
 

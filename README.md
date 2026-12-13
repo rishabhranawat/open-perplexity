@@ -1,12 +1,37 @@
 # Open Perplexity
 
-Code and data for comparing held-out pretraining loss against downstream benchmark scores across open-weight language models, inspired by OpenAI's [Perplexity and Intelligence](https://openai.com/index/perplexity-and-intelligence/) and Anthropic's [Measuring model capabilities for pacing the frontier](https://www.anthropic.com/research/measuring-capabilities-pacing-frontier).
+**Does a lower pretraining loss mean a smarter model? We measured it across 22 open-weight LLMs.**
 
-Raw per-token perplexity cannot be compared across model families with different tokenizers. Here each base checkpoint is scored by summing total negative log-likelihood over a document and dividing by its raw UTF-8 byte length (bits per byte). Those base-model compression numbers are paired with [Epoch Capabilities Index (ECI)](https://epoch.ai/eci) scores from the corresponding instruction-tuned releases.
+[![Live chart](https://img.shields.io/badge/live-interactive%20chart-2563eb)](https://rishabhranawat.github.io/open-perplexity/)
+[![Models](https://img.shields.io/badge/models-22-7c3aed)](#results)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+
+Open Perplexity is an open, reproducible version of the analyses in OpenAI's [Perplexity and Intelligence](https://openai.com/index/perplexity-and-intelligence/) and Anthropic's [Measuring model capabilities for pacing the frontier](https://www.anthropic.com/research/measuring-capabilities-pacing-frontier), run on open-weight models (Gemma, Qwen, OLMo) that anyone can download and re-score.
+
+Each base checkpoint is scored on the same fresh held-out text, written after every model's training cutoff, in **bits per UTF-8 byte**. Unlike per-token perplexity, that number can be compared across different tokenizers. The scores are then plotted against each model's [Epoch Capabilities Index (ECI)](https://epoch.ai/eci).
+
+**[→ Explore the interactive chart](https://rishabhranawat.github.io/open-perplexity/)**
 
 ![Capabilities vs. Base Pretraining Loss](plots/3_anthropic_eci_vs_loss.png)
 
+## Key findings
+
+- **Compression predicts capability.** Base-model bits per byte and ECI correlate at **r = −0.83** across all 22 models, and at **r = −0.96** across the 12 that Epoch scores directly.
+- **Same loss, different model.** Qwen 3.5 9B and Gemma 2 27B compress the held-out text almost equally well (0.478 vs. 0.481 BPB), but Qwen 3.5 9B scores **21 ECI points higher**. Post-training and distillation move models up and off the loss curve.
+- **Mixture-of-experts models compress well for their active size.** Qwen 3.5 35B-A3B runs about 3B parameters per token and reaches 0.454 BPB, better than every dense model except Gemma 4 31B.
+- **Two years of open-weight progress:** from Gemma 1 7B (0.533 BPB, Feb 2024) to Gemma 4 31B (0.444 BPB, Apr 2026), **about 17% fewer bits** for the same text.
+
 ![Pretraining Compression Trajectory](plots/1_openai_loss_trajectory.png)
+
+<details>
+<summary>More plots: scaling frontier and per-domain breakdown</summary>
+
+![Scaling Pareto Frontier](plots/2_scaling_pareto_frontier.png)
+
+![Per-domain BPB](plots/4_domain_bpb_breakdown.png)
+
+</details>
 
 ## Method
 
@@ -107,3 +132,20 @@ gh pr create --fill
 ```
 
 If you use a coding agent that reads `.agents/skills/`, [`.agents/skills/add-model/SKILL.md`](.agents/skills/add-model/SKILL.md) automates these steps.
+
+## Contributing
+
+The most useful contribution is another model. Requests for models to evaluate, fixes to the method and questions about the results are welcome as [issues](https://github.com/rishabhranawat/open-perplexity/issues).
+
+If this project is useful to you, starring the repo helps other people find it.
+
+## Citation
+
+```bibtex
+@software{open_perplexity,
+  author = {Ranawat, Rishabh},
+  title  = {Open Perplexity: Byte-normalized pretraining loss vs. capabilities across open-weight LLMs},
+  year   = {2026},
+  url    = {https://github.com/rishabhranawat/open-perplexity}
+}
+```
