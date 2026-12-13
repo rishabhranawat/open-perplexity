@@ -135,7 +135,7 @@ If you use a coding agent that reads `.agents/skills/`, [`.agents/skills/add-mod
 
 ## Contributing
 
-The most useful contribution is another model. Requests for models to evaluate, fixes to the method and questions about the results are welcome as [issues](https://github.com/rishabhranawat/open-perplexity/issues).
+The most useful contribution is another model. Requests for models to evaluate, fixes to the method and questions about the results are welcome as issues. To ask for a model, use the [model request form](https://github.com/rishabhranawat/open-perplexity/issues/new?template=model-request.yml).
 
 If this project is useful to you, starring the repo helps other people find it.
 
